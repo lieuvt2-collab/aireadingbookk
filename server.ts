@@ -24,8 +24,8 @@ import {
 import {
   buildBookGameThemeTitle,
   inferChallengeMotif,
-} from './src/data/bookSceneArtwork.tsx';
-import { getCuratedMiniGameBank } from './src/data/onlineBookClient.ts';
+} from './src/data/bookSceneTheme.ts';
+import { getCuratedMiniGameBank } from './src/data/curatedMiniGameBank.ts';
 import type { BookShelfId } from './src/data/bookWorldData.ts';
 import type { ChallengeVisualMotif } from './src/types/passport.ts';
 

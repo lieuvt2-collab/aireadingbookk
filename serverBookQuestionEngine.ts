@@ -18,7 +18,7 @@ import {
   buildBookGameThemeTitle,
   inferChallengeMotif,
   inferPuzzleSceneTheme,
-} from './src/data/bookSceneArtwork.tsx';
+} from './src/data/bookSceneTheme.ts';
 
 export const INSUFFICIENT_BOOK_DATA_MESSAGE =
   'Chưa có đủ dữ liệu nội dung cuốn sách để xây dựng bộ câu hỏi chính xác. Vui lòng bổ sung tài liệu hoặc nội dung sách.';
