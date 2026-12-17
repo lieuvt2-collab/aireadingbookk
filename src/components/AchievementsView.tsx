@@ -470,7 +470,7 @@ export function AchievementsView({
             <button
               type="button"
               onClick={() => onGoToCheckIn(nextBookNumber)}
-              className="px-4 py-2 min-h-[40px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#2B1700] border-2 border-white shadow-[0_6px_16px_rgba(245,158,11,0.38)] text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-transform hover:scale-[1.02]"
+              className="px-4 py-2 min-h-[44px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#2B1700] border-2 border-white shadow-[0_6px_16px_rgba(245,158,11,0.38)] text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-transform hover:scale-[1.02]"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               <span>Check-in cuốn #{nextBookNumber} ngay</span>
@@ -663,7 +663,7 @@ export function AchievementsView({
                         <button
                           type="button"
                           onClick={() => setInspectBadge(badge)}
-                          className="px-4 py-2 min-h-[38px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#2B1700] border border-[#D97706]/60 shadow-sm text-xs font-display font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                          className="px-4 py-2 min-h-[44px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#2B1700] border border-[#D97706]/60 shadow-sm text-xs font-display font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                         >
                           <Award className="w-4 h-4" aria-hidden="true" />
                           <span>Xem Giấy chứng nhận</span>
@@ -674,7 +674,7 @@ export function AchievementsView({
                             <button
                               type="button"
                               onClick={() => onGoToCheckIn(nextBookNumber)}
-                              className="px-4 py-2 min-h-[38px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                              className="px-4 py-2 min-h-[44px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                             >
                               <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Check-in cuốn #{nextBookNumber}</span>
@@ -683,7 +683,7 @@ export function AchievementsView({
                           <button
                             type="button"
                             onClick={() => setInspectBadge(badge)}
-                            className="px-3.5 py-2 min-h-[38px] rounded-full border border-[#CBD5E1] bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap cursor-pointer"
+                            className="px-3.5 py-2 min-h-[44px] rounded-full border border-[#CBD5E1] bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap cursor-pointer"
                           >
                             Xem trước huy hiệu
                           </button>
@@ -939,7 +939,7 @@ export function AchievementsView({
                   type="button"
                   onClick={() => setInspectBadge(null)}
                   aria-label="Đóng hộp thoại huy hiệu"
-                  className="absolute top-3.5 right-3.5 p-2 rounded-full text-slate-500 hover:text-slate-900 hover:bg-amber-100/70 cursor-pointer"
+                  className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-500 hover:text-slate-900 hover:bg-amber-100/70 cursor-pointer"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -1039,7 +1039,7 @@ export function AchievementsView({
                       type="button"
                       disabled={downloadingCert}
                       onClick={() => handleDownloadCertificate(inspectBadge)}
-                      className="px-5 py-2.5 min-h-[42px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#2B1700] border border-[#D97706] shadow-md text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60"
+                      className="px-5 py-2.5 min-h-[44px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#2B1700] border border-[#D97706] shadow-md text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60"
                     >
                       <Download className="w-4 h-4" aria-hidden="true" />
                       <span>{downloadingCert ? 'Đang tạo ảnh...' : 'Tải Giấy chứng nhận (PNG)'}</span>
@@ -1053,7 +1053,7 @@ export function AchievementsView({
                           setInspectBadge(null);
                           onGoToCheckIn(nextBookNumber);
                         }}
-                        className="px-5 py-2.5 min-h-[42px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                        className="px-5 py-2.5 min-h-[44px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                       >
                         <Star className="w-4 h-4 fill-[#FFE57F] text-[#FFE57F]" aria-hidden="true" />
                         <span>Check-in cuốn #{nextBookNumber} ngay</span>
@@ -1064,7 +1064,7 @@ export function AchievementsView({
                   <button
                     type="button"
                     onClick={() => setInspectBadge(null)}
-                    className="px-5 py-2.5 min-h-[42px] rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer"
+                    className="px-5 py-2.5 min-h-[44px] rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer"
                   >
                     Đóng
                   </button>

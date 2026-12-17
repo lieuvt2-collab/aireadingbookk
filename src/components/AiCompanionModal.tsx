@@ -172,7 +172,7 @@ export function AiCompanionModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng cửa sổ Robot AI"
-            className="p-2 rounded-xl text-cyan-100 hover:text-white hover:bg-white/15 transition-colors cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-cyan-100 hover:text-white hover:bg-white/15 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -246,7 +246,7 @@ export function AiCompanionModal({
                     key={q}
                     type="button"
                     onClick={() => void sendPrompt(q)}
-                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF9DF] border border-[#CFE4F9] hover:border-[#F59E0B] text-[11.5px] font-semibold text-[#103369] text-left transition-colors cursor-pointer shadow-2xs"
+                    className="min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-[#FFF9DF] border border-[#CFE4F9] hover:border-[#F59E0B] text-xs font-semibold text-[#103369] text-left transition-colors cursor-pointer shadow-2xs"
                   >
                     {q}
                   </button>
@@ -269,13 +269,13 @@ export function AiCompanionModal({
             onChange={(e) => setInput(e.target.value)}
             disabled={sending}
             placeholder="Nhập câu hỏi về sách, nhân vật, gợi ý đọc..."
-            className="flex-1 min-h-[42px] px-4 py-2 rounded-xl border border-[#CBDDF4] bg-[#F8FBFF] focus:bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            className="flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-[#CBDDF4] bg-[#F8FBFF] focus:bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
             aria-label="Gửi câu hỏi cho Robot AI"
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0E7490] hover:from-[#1D4ED8] hover:to-[#0C5F76] disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0E7490] hover:from-[#1D4ED8] hover:to-[#0C5F76] disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Hỏi AI</span>

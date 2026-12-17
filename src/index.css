@@ -9,11 +9,19 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  #root {
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   h1, h2, .font-display {
@@ -21,8 +29,22 @@
     text-wrap: balance;
   }
 
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='file']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
   @supports (-webkit-touch-callout: none) {
-    input:not([type='checkbox']):not([type='radio']),
+    input:not([type='checkbox']):not([type='radio']):not([type='file']),
     select,
     textarea {
       font-size: max(16px, 1em);

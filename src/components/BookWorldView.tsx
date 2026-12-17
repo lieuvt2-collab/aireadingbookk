@@ -588,7 +588,7 @@ export function BookWorldView({
                     value={globalSearch}
                     onChange={(e) => setGlobalSearch(e.target.value)}
                     placeholder="Tìm nhanh tên sách, tác giả, thể loại..."
-                    className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/96 text-slate-900 text-sm placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FDE047]"
+                    className="w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-2xl bg-white/96 text-slate-900 text-base sm:text-sm placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FDE047]"
                   />
                 </div>
                 <p className="text-[11.5px] text-sky-100/85 text-right">
@@ -626,7 +626,7 @@ export function BookWorldView({
                     return (
                       <div
                         key={book.id}
-                        className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 flex gap-4 items-start hover:shadow-md transition-shadow"
+                        className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 flex flex-col min-[400px]:flex-row gap-3.5 sm:gap-4 items-start hover:shadow-md transition-shadow"
                       >
                         <BookCoverArt book={book} size="sm" />
                         <div className="flex-1 min-w-0 space-y-1">
@@ -638,7 +638,7 @@ export function BookWorldView({
                               type="button"
                               onClick={() => handleToggleFavorite(book.id)}
                               aria-label={isFav ? 'Bỏ yêu thích' : 'Đánh dấu yêu thích'}
-                              className="p-1 text-rose-500 hover:scale-110 transition-transform cursor-pointer shrink-0"
+                              className="min-w-[44px] min-h-[44px] -m-1.5 flex items-center justify-center text-rose-500 hover:scale-110 transition-transform cursor-pointer shrink-0"
                             >
                               <Heart
                                 className={`w-4 h-4 ${isFav ? 'fill-rose-500' : ''}`}
@@ -656,7 +656,7 @@ export function BookWorldView({
                             <button
                               type="button"
                               onClick={() => setDetailBook(book)}
-                              className="px-3 py-1 rounded-lg bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-bold cursor-pointer"
+                              className="px-3.5 py-1.5 min-h-[44px] rounded-lg bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-bold cursor-pointer"
                             >
                               XEM CHI TIẾT
                             </button>
@@ -750,7 +750,7 @@ export function BookWorldView({
                       <button
                         type="button"
                         onClick={() => openShelf(shelf.id)}
-                        className={`w-full min-h-[42px] px-4 py-2 rounded-xl bg-gradient-to-r ${shelf.theme.buttonBg} text-white font-display text-xs sm:text-sm font-extrabold tracking-wide inline-flex items-center justify-center gap-2 shadow-sm group-hover:brightness-110 transition-all cursor-pointer`}
+                        className={`w-full min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r ${shelf.theme.buttonBg} text-white font-display text-xs sm:text-sm font-extrabold tracking-wide inline-flex items-center justify-center gap-2 shadow-sm group-hover:brightness-110 transition-all cursor-pointer`}
                       >
                         <span>KHÁM PHÁ TỦ SÁCH</span>
                         <ArrowRight
@@ -898,7 +898,7 @@ export function BookWorldView({
                   value={shelfSearch}
                   onChange={(e) => setShelfSearch(e.target.value)}
                   placeholder="Tìm kiếm tên sách, tác giả hoặc nội dung..."
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
                 />
               </div>
 
@@ -907,7 +907,7 @@ export function BookWorldView({
                   value={selectedGenre}
                   onChange={(e) => setSelectedGenre(e.target.value)}
                   aria-label="Lọc theo thể loại"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
                 >
                   <option value="ALL">Tất cả thể loại</option>
                   {genresInActiveShelf.map((g) => (
@@ -923,7 +923,7 @@ export function BookWorldView({
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
                   aria-label="Sắp xếp sách"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
                 >
                   <option value="default">Sắp xếp: Đề xuất</option>
                   <option value="title">Theo tên sách (A–Z)</option>
@@ -936,7 +936,7 @@ export function BookWorldView({
               <button
                 type="button"
                 onClick={() => setOnlyFavorites((v) => !v)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   onlyFavorites
                     ? 'bg-rose-600 text-white'
                     : 'bg-[#F3F6FA] text-slate-700 hover:bg-rose-50 hover:text-rose-700'
@@ -949,7 +949,7 @@ export function BookWorldView({
               <button
                 type="button"
                 onClick={() => setOnlyRead((v) => !v)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   onlyRead
                     ? 'bg-emerald-600 text-white'
                     : 'bg-[#F3F6FA] text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'
@@ -1009,11 +1009,11 @@ export function BookWorldView({
                 return (
                   <article
                     key={book.id}
-                    className="bg-white/96 rounded-[22px] border border-[#DCEBFA] shadow-sm hover:shadow-md transition-all p-4 sm:p-5 flex gap-4 items-start"
+                    className="bg-white/96 rounded-[22px] border border-[#DCEBFA] shadow-sm hover:shadow-md transition-all p-4 sm:p-5 flex flex-col min-[400px]:flex-row gap-3.5 sm:gap-4 items-start"
                   >
                     <BookCoverArt book={book} size="md" />
 
-                    <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[162px] gap-2">
+                    <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[162px] gap-2 w-full">
                       <div className="space-y-1">
                         <div className="flex items-start justify-between gap-2">
                           <h3 className="font-display text-base sm:text-[17px] font-extrabold text-[#0B224C] leading-snug">
@@ -1026,7 +1026,7 @@ export function BookWorldView({
                             type="button"
                             onClick={() => handleToggleFavorite(book.id)}
                             aria-label={isFav ? 'Bỏ yêu thích' : 'Đánh dấu yêu thích'}
-                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                            className="min-w-[44px] min-h-[44px] -m-1.5 flex items-center justify-center rounded-xl text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
                           >
                             <Heart
                               className={`w-4 h-4 ${isFav ? 'fill-rose-500' : ''}`}
@@ -1077,7 +1077,7 @@ export function BookWorldView({
                         <button
                           type="button"
                           onClick={() => setDetailBook(book)}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-extrabold tracking-wide cursor-pointer transition-colors"
+                          className="px-3.5 py-2 min-h-[44px] rounded-xl bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-extrabold tracking-wide cursor-pointer transition-colors"
                         >
                           XEM CHI TIẾT
                         </button>
@@ -1085,7 +1085,7 @@ export function BookWorldView({
                           <button
                             type="button"
                             onClick={() => void handleOpenUploadedFile(uploaded, 'read')}
-                            className="px-3 py-1.5 rounded-xl border border-[#0284C7] text-[#0369A1] hover:bg-sky-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                            className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0284C7] text-[#0369A1] hover:bg-sky-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                           >
                             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Đọc file</span>
@@ -1191,7 +1191,7 @@ export function BookWorldView({
                     value={postBookTitle}
                     onChange={(e) => setPostBookTitle(e.target.value)}
                     placeholder="Ví dụ: Hoàng tử bé, Búp sen xanh..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -1203,7 +1203,7 @@ export function BookWorldView({
                     value={postBookAuthor}
                     onChange={(e) => setPostBookAuthor(e.target.value)}
                     placeholder="Ví dụ: Antoine de Saint-Exupéry"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                   />
                 </div>
               </div>
@@ -1217,7 +1217,7 @@ export function BookWorldView({
                   value={postQuote}
                   onChange={(e) => setPostQuote(e.target.value)}
                   placeholder="Ghi lại 1 câu nói khiến em nhớ mãi..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                 />
               </div>
 
@@ -1231,7 +1231,7 @@ export function BookWorldView({
                   value={postContent}
                   onChange={(e) => setPostContent(e.target.value)}
                   placeholder="Chia sẻ điều thú vị nhất em học được từ cuốn sách hoặc lý do bạn bè nên đọc..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                 />
               </div>
 
@@ -1239,13 +1239,13 @@ export function BookWorldView({
                 <button
                   type="button"
                   onClick={() => setComposerOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 min-h-[44px] rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                  className="px-5 py-2 min-h-[44px] rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs sm:text-sm font-bold cursor-pointer"
                 >
                   Đăng bài chia sẻ
                 </button>
@@ -1266,7 +1266,7 @@ export function BookWorldView({
                   return (
                     <article
                       key={book.id}
-                      className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 flex gap-4 items-start hover:shadow-md transition-shadow"
+                      className="rounded-2xl border border-[#DCEBFA] bg-[#F8FBFF] p-4 flex flex-col min-[400px]:flex-row gap-3.5 sm:gap-4 items-start hover:shadow-md transition-shadow"
                     >
                       <BookCoverArt book={book} size="sm" />
                       <div className="flex-1 min-w-0 space-y-1.5">
@@ -1284,7 +1284,7 @@ export function BookWorldView({
                           <button
                             type="button"
                             onClick={() => setDetailBook(book)}
-                            className="px-3 py-1.5 rounded-lg bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold cursor-pointer"
+                            className="px-3.5 py-2 min-h-[44px] rounded-lg bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold cursor-pointer"
                           >
                             XEM CHI TIẾT
                           </button>
@@ -1292,7 +1292,7 @@ export function BookWorldView({
                             <button
                               type="button"
                               onClick={() => void handleOpenUploadedFile(uploaded, 'read')}
-                              className="px-3 py-1.5 rounded-lg border border-[#0284C7] text-[#0369A1] hover:bg-sky-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="px-3.5 py-2 min-h-[44px] rounded-lg border border-[#0284C7] text-[#0369A1] hover:bg-sky-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Đọc file</span>
@@ -1415,14 +1415,14 @@ export function BookWorldView({
                 type="button"
                 onClick={() => setDetailBook(null)}
                 aria-label="Đóng chi tiết sách"
-                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5">
-              <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-7 space-y-5">
+              <div className="flex flex-col sm:flex-row gap-5 sm:gap-6 items-center sm:items-start">
                 <BookCoverArt book={detailBook} size="lg" />
 
                 <div className="flex-1 space-y-2.5 text-center sm:text-left">
@@ -1468,7 +1468,7 @@ export function BookWorldView({
                     <button
                       type="button"
                       onClick={() => handleToggleFavorite(detailBook.id)}
-                      className={`px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                      className={`px-3.5 py-2 min-h-[44px] rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
                         favoriteIds.includes(detailBook.id)
                           ? 'bg-rose-50 border-rose-300 text-rose-700'
                           : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -1495,7 +1495,7 @@ export function BookWorldView({
                           `Hãy giới thiệu ngắn gọn và nêu điểm thú vị nhất của cuốn sách "${title}" (${author}) giúp mình nhé!`
                         );
                       }}
-                      className="px-3.5 py-2 rounded-xl border border-[#0284C7] bg-sky-50 hover:bg-sky-100 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0284C7] bg-sky-50 hover:bg-sky-100 text-[#0369A1] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Bot className="w-4 h-4" aria-hidden="true" />
                       <span>Hỏi Robot AI về cuốn này</span>
@@ -1508,7 +1508,7 @@ export function BookWorldView({
                           setDetailBook(null);
                           onGoToCheckIn();
                         }}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#174099] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 min-h-[44px] rounded-xl bg-gradient-to-r from-[#2563EB] to-[#174099] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <BookCheck className="w-4 h-4" aria-hidden="true" />
                         <span>Check-in đọc sách</span>
@@ -1521,7 +1521,7 @@ export function BookWorldView({
                       <button
                         type="button"
                         onClick={() => void handleOpenUploadedFile(detailBook, 'read')}
-                        className="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 min-h-[44px] rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <BookOpen className="w-4 h-4" aria-hidden="true" />
                         <span>Mở đọc tệp sách</span>
@@ -1529,7 +1529,7 @@ export function BookWorldView({
                       <button
                         type="button"
                         onClick={() => void handleOpenUploadedFile(detailBook, 'download')}
-                        className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Download className="w-4 h-4" aria-hidden="true" />
                         <span>Tải xuống</span>

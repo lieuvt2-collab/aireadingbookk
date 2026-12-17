@@ -32,7 +32,7 @@ export function MusicToggleButton({ variant = 'floating' }: MusicToggleButtonPro
         aria-label={ariaLabel}
         aria-pressed={playing}
         title={playing ? 'Đang phát nhạc nền du dương — bấm để tắt' : 'Bấm để bật nhạc nền du dương'}
-        className={`no-print px-3.5 py-2 min-h-[40px] rounded-full border text-xs sm:text-sm font-display font-bold inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+        className={`no-print px-2.5 sm:px-3.5 py-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[40px] rounded-full border text-xs sm:text-sm font-display font-bold inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
           playing
             ? 'bg-[#1249B0] border-[#FFE57F]/75 text-[#FFF9DB] shadow-[0_0_16px_rgba(250,204,21,0.35)] hover:bg-[#1754C6]'
             : waitingForGesture
@@ -51,7 +51,7 @@ export function MusicToggleButton({ variant = 'floating' }: MusicToggleButtonPro
         ) : (
           <VolumeX className="w-4 h-4 text-sky-200 shrink-0" aria-hidden="true" />
         )}
-        <span>{label}</span>
+        <span className="hidden sm:inline">{label}</span>
       </button>
     );
   }

@@ -109,7 +109,7 @@ export function LeaderboardCard({
           <button
             type="button"
             onClick={onOpenAdmin}
-            className="inline-flex items-center gap-1.5 font-semibold text-[#1E3A8A] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mr-2 font-semibold text-[#1E3A8A] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Shield className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Quản trị & Thống kê</span>

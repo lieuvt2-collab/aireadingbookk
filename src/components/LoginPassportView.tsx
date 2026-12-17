@@ -74,7 +74,7 @@ export function LoginPassportView({
 }: LoginPassportViewProps) {
   const defaultSchoolYear = getCurrentSchoolYear();
   const [mode, setMode] = useState<'login' | 'register' | 'admin'>('login');
-  const [mobileSection, setMobileSection] = useState<'passport' | 'top5'>('passport');
+  const [mobileSection, setMobileSection] = useState<'passport' | 'top5' | 'stages'>('passport');
   const [heroFailed, setHeroFailed] = useState(false);
   const [castleFailed, setCastleFailed] = useState(false);
 
@@ -107,7 +107,7 @@ export function LoginPassportView({
     setMode('admin');
     setMobileSection('passport');
     setErrorMsg(null);
-    document.getElementById('passport-entry')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleQuickRegisterAdminGmail = async (targetEmail: string) => {
@@ -201,20 +201,24 @@ export function LoginPassportView({
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-gradient-to-b from-[#6CC4FA] via-[#98D8FD] to-[#C8EAFF]">
-      {/* Royal Blue Top Bar matching Dashboard Sidebar Palette */}
+    <div className="min-h-screen flex flex-col relative overflow-x-clip bg-gradient-to-b from-[#6CC4FA] via-[#98D8FD] to-[#C8EAFF]">
+      {/* Royal Blue Top Bar (Compact 56px on mobile, 64px on tablet/desktop) */}
       <header className="sticky top-0 z-30 bg-[#08307E]/95 backdrop-blur-md border-b border-sky-300/25 shadow-[0_6px_22px_rgba(4,22,68,0.28)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
           <a
             href="#passport-entry"
-            className="inline-flex items-center gap-2.5 font-display text-sm sm:text-lg font-extrabold tracking-wide bg-gradient-to-b from-[#FFF7BD] via-[#FFE066] to-[#F59E0B] bg-clip-text text-transparent whitespace-nowrap shrink-0"
+            onClick={() => setMobileSection('passport')}
+            className="inline-flex items-center gap-2 font-display text-sm sm:text-lg font-extrabold tracking-wide bg-gradient-to-b from-[#FFF7BD] via-[#FFE066] to-[#F59E0B] bg-clip-text text-transparent min-w-0 truncate"
           >
             <img
               src="/pwa-192x192.png?v=9"
               alt=""
-              className="w-9 h-9 rounded-xl border border-amber-200/60 shadow-sm shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-amber-200/60 shadow-sm shrink-0"
             />
-            <span>AI Reading Passport - Hộ chiếu sách thông minh</span>
+            <span className="truncate sm:hidden">AI Reading Passport</span>
+            <span className="hidden sm:inline whitespace-nowrap">
+              AI Reading Passport - Hộ chiếu sách thông minh
+            </span>
           </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-sky-100">
@@ -248,23 +252,23 @@ export function LoginPassportView({
             </button>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <PWAInstallButton variant="header-dark" />
             <MusicToggleButton variant="header" />
             <button
               type="button"
               onClick={handleHeaderAdminClick}
-              className="px-4 py-2 min-h-[40px] rounded-full bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] hover:brightness-105 text-[#0B224C] border border-[#FFFCE0] text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-1.5 shadow-[0_4px_14px_rgba(250,204,21,0.42)] transition-transform hover:scale-[1.03] whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3 sm:px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-full bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] hover:brightness-105 text-[#0B224C] border border-[#FFFCE0] text-xs sm:text-sm font-display font-extrabold inline-flex items-center gap-1.5 shadow-[0_4px_14px_rgba(250,204,21,0.42)] transition-transform hover:scale-[1.03] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Shield className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{hasActiveAdminSession ? 'Bảng Quản trị' : 'Quản trị'}</span>
+              <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{hasActiveAdminSession ? 'Quản trị' : 'Quản trị'}</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Full-Width Illustrated Storybook Library Hero Banner matching reference mockup */}
-      <section className="relative w-full min-h-[255px] sm:min-h-[295px] lg:min-h-[325px] overflow-hidden bg-gradient-to-b from-[#0A47A8] via-[#1262D1] to-[#6CC4FA] flex items-center justify-center">
+      {/* Large Hero Banner: visible on tablet/desktop (hidden on mobile < 768px so Login form appears immediately!) */}
+      <section className="hidden md:flex relative w-full min-h-[260px] lg:min-h-[325px] overflow-hidden bg-gradient-to-b from-[#0A47A8] via-[#1262D1] to-[#6CC4FA] items-center justify-center">
         {!heroFailed && (
           <img
             src={activeHeroBanner}
@@ -274,7 +278,6 @@ export function LoginPassportView({
             className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
           />
         )}
-        {/* Measured central radial veil so typography pops with crisp legibility */}
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(ellipse_48%_90%_at_50%_46%,rgba(8,52,140,0.85)_0%,rgba(12,72,175,0.48)_58%,transparent_92%)] pointer-events-none"
@@ -289,62 +292,49 @@ export function LoginPassportView({
             <PassportBookFptCrest size="lg" />
           </div>
 
-          <h1 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-wide text-white leading-none drop-shadow-[0_4px_12px_rgba(4,22,68,0.72)]">
+          <h1 className="font-display text-3xl lg:text-[42px] font-extrabold tracking-wide text-white leading-none drop-shadow-[0_4px_12px_rgba(4,22,68,0.72)]">
             AI READING PASSPORT
           </h1>
 
-          <div className="mt-2 px-6 sm:px-9 py-1 rounded-full bg-gradient-to-b from-[#FFF3A8] via-[#FACC15] to-[#E59A1A] border-2 border-[#92400E] shadow-[0_6px_16px_rgba(4,22,68,0.4)]">
-            <span className="font-display text-xs sm:text-base font-extrabold tracking-[0.08em] text-[#451A03]">
+          <div className="mt-2 px-9 py-1 rounded-full bg-gradient-to-b from-[#FFF3A8] via-[#FACC15] to-[#E59A1A] border-2 border-[#92400E] shadow-[0_6px_16px_rgba(4,22,68,0.4)]">
+            <span className="font-display text-base font-extrabold tracking-[0.08em] text-[#451A03]">
               HỘ CHIẾU SÁCH THÔNG MINH
             </span>
           </div>
 
-          <p className="mt-2.5 text-xs sm:text-sm lg:text-base font-display font-bold text-white drop-shadow-[0_2px_6px_rgba(4,22,68,0.7)]">
+          <p className="mt-2.5 text-sm lg:text-base font-display font-bold text-white drop-shadow-[0_2px_6px_rgba(4,22,68,0.7)]">
             {PRODUCT_SLOGAN}
           </p>
 
-          <div className="mt-2 px-5 py-1 rounded-full bg-[#0A3A96]/65 backdrop-blur-xs border border-white/60 text-[11px] sm:text-xs font-display font-extrabold text-[#FFE57F] tracking-widest shadow-sm">
+          <div className="mt-2 px-5 py-1 rounded-full bg-[#0A3A96]/65 backdrop-blur-xs border border-white/60 text-xs font-display font-extrabold text-[#FFE57F] tracking-widest shadow-sm">
             Explore &nbsp;·&nbsp; Read &nbsp;·&nbsp; Grow
           </div>
         </div>
       </section>
 
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 space-y-6">
-        {/* Mobile switch */}
-        <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-full bg-[#08307E]/90 border border-white/40 shadow-md">
-          <button
-            type="button"
-            onClick={() => setMobileSection('passport')}
-            className={`min-h-[40px] rounded-full text-xs font-display font-extrabold transition-colors whitespace-nowrap cursor-pointer ${
-              mobileSection === 'passport'
-                ? 'bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] text-[#0B224C]'
-                : 'text-white'
-            }`}
-          >
-            Mở Hộ Chiếu
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileSection('top5')}
-            className={`min-h-[40px] rounded-full text-xs font-display font-extrabold transition-colors whitespace-nowrap cursor-pointer ${
-              mobileSection === 'top5'
-                ? 'bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] text-[#0B224C]'
-                : 'text-white'
-            }`}
-          >
-            Top 5 Reader FSC
-          </button>
-        </div>
-
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 md:pt-4 pb-24 lg:pb-10 space-y-5 md:space-y-6">
         {/* Main Frosted Storybook Login Card + Top 5 Reader FSC */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-stretch">
           <section
             id="passport-entry"
             className={`${mobileSection === 'passport' ? 'block' : 'hidden lg:block'} lg:col-span-8`}
           >
-            <div className="h-full rounded-[28px] overflow-hidden border-[3px] border-white/95 shadow-[0_18px_46px_rgba(7,38,99,0.26)] grid grid-cols-1 md:grid-cols-12 bg-white">
-              {/* Left Royal Cobalt-Blue Storybook Passport Cover */}
-              <div className="md:col-span-5 bg-gradient-to-b from-[#08307E] via-[#0B429D] to-[#06225E] text-white pt-6 pb-0 flex flex-col justify-between relative overflow-hidden">
+            <div className="h-full rounded-[24px] sm:rounded-[28px] overflow-hidden border-[2.5px] sm:border-[3px] border-white/95 shadow-[0_14px_38px_rgba(7,38,99,0.22)] grid grid-cols-1 md:grid-cols-12 bg-white">
+              {/* Compact Mobile Cobalt Header inside Login Card (< md) */}
+              <div className="md:hidden bg-gradient-to-r from-[#08307E] via-[#0B429D] to-[#1256C4] text-white px-4 py-3 flex items-center gap-3">
+                <PassportBookFptCrest size="sm" />
+                <div className="min-w-0">
+                  <h1 className="font-display text-base font-extrabold leading-tight bg-gradient-to-b from-[#FFF7BD] via-[#FFE066] to-[#F59E0B] bg-clip-text text-transparent truncate">
+                    AI READING PASSPORT
+                  </h1>
+                  <p className="text-[11px] font-semibold text-sky-100/95 truncate">
+                    Hộ chiếu sách thông minh · Năm {defaultSchoolYear}
+                  </p>
+                </div>
+              </div>
+
+              {/* Left Royal Cobalt-Blue Storybook Passport Cover (Desktop & Tablet >= md) */}
+              <div className="hidden md:flex md:col-span-5 bg-gradient-to-b from-[#08307E] via-[#0B429D] to-[#06225E] text-white pt-6 pb-0 flex-col justify-between relative overflow-hidden">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,rgba(147,197,253,0.28),transparent_72%)]"
@@ -390,17 +380,17 @@ export function LoginPassportView({
               </div>
 
               {/* Right Crisp White Storybook Login / Register / Admin Form */}
-              <div className="md:col-span-7 bg-white p-6 sm:p-8 flex flex-col justify-between">
-                <div className="space-y-5">
-                  <div className="border-b border-slate-100 pb-4">
-                    <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0B2D73]">
+              <div className="md:col-span-7 bg-white p-4 sm:p-8 flex flex-col justify-between">
+                <div className="space-y-4 sm:space-y-5">
+                  <div className="border-b border-slate-100 pb-3 sm:pb-4">
+                    <h2 className="font-display text-lg sm:text-2xl font-extrabold text-[#0B2D73]">
                       {mode === 'login'
                         ? 'Mở Hộ chiếu của bạn'
                         : mode === 'register'
                           ? 'Kích hoạt Hộ chiếu mới'
                           : 'Đăng nhập Quản trị viên'}
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                    <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
                       {mode === 'login'
                         ? 'Nhập Họ và tên, Mã ID học sinh và Lớp học để cất cánh trên bản đồ đọc sách.'
                         : mode === 'register'
@@ -413,7 +403,7 @@ export function LoginPassportView({
                   <div
                     role="tablist"
                     aria-label="Chọn vai trò đăng nhập"
-                    className="grid grid-cols-3 gap-1 p-1.5 rounded-full bg-[#0A3586] border border-[#1D4ED8]/40 shadow-inner"
+                    className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#0A3586] border border-[#1D4ED8]/40 shadow-inner"
                   >
                     <button
                       type="button"
@@ -423,7 +413,7 @@ export function LoginPassportView({
                         setMode('login');
                         setErrorMsg(null);
                       }}
-                      className={`min-h-[40px] px-2.5 py-1.5 rounded-full text-xs font-display font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[44px] px-2 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-extrabold transition-all whitespace-nowrap cursor-pointer ${
                         mode === 'login'
                           ? 'bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] text-[#0B224C] shadow-[0_3px_10px_rgba(250,204,21,0.45)]'
                           : 'text-white/90 hover:text-[#FFE57F]'
@@ -439,7 +429,7 @@ export function LoginPassportView({
                         setMode('register');
                         setErrorMsg(null);
                       }}
-                      className={`min-h-[40px] px-2.5 py-1.5 rounded-full text-xs font-display font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[44px] px-2 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-extrabold transition-all whitespace-nowrap cursor-pointer ${
                         mode === 'register'
                           ? 'bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] text-[#0B224C] shadow-[0_3px_10px_rgba(250,204,21,0.45)]'
                           : 'text-white/90 hover:text-[#FFE57F]'
@@ -455,14 +445,14 @@ export function LoginPassportView({
                         setMode('admin');
                         setErrorMsg(null);
                       }}
-                      className={`min-h-[40px] px-2.5 py-1.5 rounded-full text-xs font-display font-extrabold transition-all whitespace-nowrap inline-flex items-center justify-center gap-1 cursor-pointer ${
+                      className={`min-h-[44px] px-2 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-extrabold transition-all whitespace-nowrap inline-flex items-center justify-center gap-1 cursor-pointer ${
                         mode === 'admin'
                           ? 'bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] text-[#0B224C] shadow-[0_3px_10px_rgba(250,204,21,0.45)]'
                           : 'text-white/90 hover:text-[#FFE57F]'
                       }`}
                     >
-                      <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Quản trị viên</span>
+                      <Shield className="w-3.5 h-3.5 shrink-0 hidden min-[370px]:inline" aria-hidden="true" />
+                      <span>Quản trị</span>
                     </button>
                   </div>
 
@@ -480,7 +470,7 @@ export function LoginPassportView({
                           type="button"
                           disabled={adminBusy}
                           onClick={() => void handleQuickRegisterAdminGmail(adminNotRegisteredEmail)}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#08307E] hover:bg-[#0D3D9C] text-white text-xs font-display font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#08307E] hover:bg-[#0D3D9C] text-white text-xs font-display font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Đăng ký &ldquo;{adminNotRegisteredEmail}&rdquo; &amp; Vào ngay</span>
@@ -501,7 +491,7 @@ export function LoginPassportView({
                         <button
                           type="button"
                           onClick={onOpenAdmin}
-                          className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] hover:brightness-105 text-[#0B224C] border-2 border-[#D97706]/50 font-display font-extrabold text-sm shadow-[0_8px_20px_rgba(245,158,11,0.38)] cursor-pointer"
+                          className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] hover:brightness-105 text-[#0B224C] border-2 border-[#D97706]/50 font-display font-extrabold text-sm shadow-[0_8px_20px_rgba(245,158,11,0.38)] cursor-pointer"
                         >
                           <Shield className="w-4 h-4" aria-hidden="true" />
                           <span>Mở Bảng Điều Khiển Quản Trị</span>
@@ -517,7 +507,7 @@ export function LoginPassportView({
                               setErrorMsg(null);
                               setAdminNotRegisteredEmail(null);
                             }}
-                            className={`min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-display font-extrabold transition-colors cursor-pointer ${
+                            className={`min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-display font-extrabold transition-colors cursor-pointer ${
                               adminAuthMode === 'login'
                                 ? 'bg-[#08307E] text-white shadow-xs'
                                 : 'text-[#0B2D73] hover:bg-white/80'
@@ -532,7 +522,7 @@ export function LoginPassportView({
                               setErrorMsg(null);
                               setAdminNotRegisteredEmail(null);
                             }}
-                            className={`min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-display font-extrabold transition-colors inline-flex items-center justify-center gap-1 cursor-pointer ${
+                            className={`min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-display font-extrabold transition-colors inline-flex items-center justify-center gap-1 cursor-pointer ${
                               adminAuthMode === 'register'
                                 ? 'bg-[#08307E] text-white shadow-xs'
                                 : 'text-[#0B2D73] hover:bg-white/80'
@@ -566,7 +556,7 @@ export function LoginPassportView({
                                 value={adminEmail}
                                 onChange={(e) => setAdminEmail(e.target.value)}
                                 placeholder="Ví dụ: tenban@gmail.com"
-                                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
+                                className="w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none text-base sm:text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
                               />
                             </div>
                           </div>
@@ -623,7 +613,7 @@ export function LoginPassportView({
                               }
                             }}
                             placeholder="Ví dụ: Hoàng Phúc Khang"
-                            className="w-full rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
+                            className="w-full min-h-[46px] rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 text-base sm:text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
                           />
                         </div>
 
@@ -642,7 +632,7 @@ export function LoginPassportView({
                               value={citizenId}
                               onChange={(e) => setCitizenId(e.target.value)}
                               placeholder="Ví dụ: FHU20204"
-                              className="w-full rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 font-mono text-sm font-semibold text-[#0B224C] uppercase placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 transition-colors"
+                              className="w-full min-h-[46px] rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 font-mono text-base sm:text-sm font-semibold text-[#0B224C] uppercase placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 transition-colors"
                             />
                           </div>
 
@@ -660,7 +650,7 @@ export function LoginPassportView({
                               value={className}
                               onChange={(e) => setClassName(e.target.value)}
                               placeholder="Ví dụ: 6A5"
-                              className="w-full rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
+                              className="w-full min-h-[46px] rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 text-base sm:text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
                             />
                           </div>
                         </div>
@@ -697,7 +687,7 @@ export function LoginPassportView({
                                         setHeroFailed(false);
                                       }}
                                       aria-pressed={selected}
-                                      className={`flex items-center gap-2.5 p-2 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                                      className={`min-h-[52px] flex items-center gap-2.5 p-2 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                                         selected
                                           ? opt.id === 'female'
                                             ? 'border-[#DB2777] bg-rose-50/75 shadow-xs'
@@ -740,7 +730,7 @@ export function LoginPassportView({
                                   value={nickname}
                                   onChange={(e) => setNickname(e.target.value)}
                                   placeholder="Ví dụ: Red"
-                                  className="w-full rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
+                                  className="w-full min-h-[46px] rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 text-base sm:text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
                                 />
                               </div>
 
@@ -758,7 +748,7 @@ export function LoginPassportView({
                                   value={schoolYear}
                                   onChange={(e) => setSchoolYear(e.target.value)}
                                   placeholder={defaultSchoolYear}
-                                  className="w-full rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 font-mono text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
+                                  className="w-full min-h-[46px] rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 font-mono text-base sm:text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
                                 />
                               </div>
                             </div>
@@ -777,7 +767,7 @@ export function LoginPassportView({
                                 value={favoriteGenre}
                                 onChange={(e) => setFavoriteGenre(e.target.value)}
                                 placeholder="Ví dụ: Truyện tranh, Văn học, Khoa học..."
-                                className="w-full rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
+                                className="w-full min-h-[46px] rounded-2xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white focus:border-[#2563EB] focus:outline-none px-4 py-2.5 text-base sm:text-sm font-semibold text-[#0B224C] placeholder:text-slate-400 transition-colors"
                               />
                             </div>
                           </>
@@ -815,21 +805,23 @@ export function LoginPassportView({
           </aside>
         </div>
 
-        {/* 4 Stages & Collectible Badges Strip (Clean Chặng 1–4 without removed subtitle names) */}
+        {/* 4 Stages & Collectible Badges Strip: on mobile shown cleanly as its own tab view! */}
         <section
           id="journey-stages"
-          className="bg-white/95 rounded-[28px] border-[3px] border-white/95 shadow-[0_14px_36px_rgba(7,38,99,0.18)] p-6 sm:p-7"
+          className={`${
+            mobileSection === 'stages' ? 'block' : 'hidden lg:block'
+          } bg-white/95 rounded-[24px] sm:rounded-[28px] border-[2.5px] sm:border-[3px] border-white/95 shadow-[0_14px_36px_rgba(7,38,99,0.18)] p-5 sm:p-7`}
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0B2D73]">
+              <h2 className="font-display text-lg sm:text-2xl font-extrabold text-[#0B2D73]">
                 4 Chặng Hành Trình &amp; Bộ Huy Hiệu Vàng
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-600">
                 Mỗi cuốn sách hoàn thành sẽ đưa máy bay tiến sang ô số mới trên Reading Map và mở khóa huy hiệu khi hết chặng.
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs text-[#0B2D73] shrink-0 font-bold">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[#0B2D73] shrink-0 font-bold">
               <span className="inline-flex items-center gap-1.5">
                 <BookOpenCheck className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
                 Giải mã 4 mảnh ghép AI
@@ -875,10 +867,78 @@ export function LoginPassportView({
         </section>
       </main>
 
-      {/* Sunlit rolling green meadow horizon matching Dashboard Home */}
+      {/* Mobile App-like Fixed Bottom Navigation Bar (< lg) */}
+      <nav
+        aria-label="Điều hướng nhanh trên điện thoại"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/96 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-6px_22px_rgba(8,48,126,0.14)] pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-3 gap-1 px-2 py-1.5 max-w-md mx-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileSection('passport');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-current={mobileSection === 'passport' ? 'page' : undefined}
+            className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-display font-extrabold transition-colors cursor-pointer ${
+              mobileSection === 'passport'
+                ? 'bg-[#EFF6FF] text-[#08307E]'
+                : 'text-slate-600 hover:text-[#08307E]'
+            }`}
+          >
+            <BookOpenCheck
+              className={`w-5 h-5 ${mobileSection === 'passport' ? 'text-[#1D4ED8]' : 'text-slate-500'}`}
+              aria-hidden="true"
+            />
+            <span>Hộ chiếu</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileSection('top5');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-current={mobileSection === 'top5' ? 'page' : undefined}
+            className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-display font-extrabold transition-colors cursor-pointer ${
+              mobileSection === 'top5'
+                ? 'bg-[#FFFBEB] text-[#92400E]'
+                : 'text-slate-600 hover:text-[#08307E]'
+            }`}
+          >
+            <Trophy
+              className={`w-5 h-5 ${mobileSection === 'top5' ? 'text-[#D97706]' : 'text-slate-500'}`}
+              aria-hidden="true"
+            />
+            <span>Xếp hạng</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileSection('stages');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-current={mobileSection === 'stages' ? 'page' : undefined}
+            className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-display font-extrabold transition-colors cursor-pointer ${
+              mobileSection === 'stages'
+                ? 'bg-[#EFF6FF] text-[#08307E]'
+                : 'text-slate-600 hover:text-[#08307E]'
+            }`}
+          >
+            <UserPlus
+              className={`w-5 h-5 ${mobileSection === 'stages' ? 'text-[#1D4ED8]' : 'text-slate-500'}`}
+              aria-hidden="true"
+            />
+            <span>4 Chặng</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Sunlit rolling green meadow horizon matching Dashboard Home (desktop / above bottom nav) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none mt-auto relative z-10 w-full h-14 sm:h-16 overflow-hidden -mt-4"
+        className="hidden lg:block pointer-events-none mt-auto relative z-10 w-full h-14 sm:h-16 overflow-hidden -mt-4"
       >
         <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full block">
           <defs>

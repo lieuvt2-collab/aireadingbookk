@@ -146,10 +146,10 @@ export function AvatarModal({
       role="dialog"
       aria-modal="true"
       aria-label="Cập nhật ảnh đại diện Hộ chiếu"
-      className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
     >
-      <div className="passport-paper w-full max-w-lg rounded-xl border border-[#D4CBB8] shadow-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E3DCCD] flex items-center justify-between gap-4">
+      <div className="passport-paper w-full max-w-lg rounded-xl border border-[#D4CBB8] shadow-xl overflow-hidden max-h-[94dvh] flex flex-col">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#E3DCCD] flex items-center justify-between gap-4 shrink-0">
           <h2 className="font-display text-lg font-bold text-[#1E3A8A]">
             Ảnh đại diện & Biểu tượng Hộ chiếu
           </h2>
@@ -157,32 +157,32 @@ export function AvatarModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng cửa sổ ảnh đại diện"
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-[#EAE3D3]/60 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-[#EAE3D3]/60 cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-5 space-y-5 max-h-[80vh] overflow-y-auto">
-          <div className="flex items-center gap-4">
+        <div className="p-4 sm:p-5 space-y-5 flex-1 overflow-y-auto">
+          <div className="flex flex-col min-[400px]:flex-row items-center min-[400px]:items-start gap-4">
             <AvatarStamp
               stamp={selectedStamp}
               photoUrl={photoPreview ?? undefined}
               altName={fullName}
               size="lg"
             />
-            <div className="space-y-1">
+            <div className="space-y-1.5 text-center min-[400px]:text-left">
               <p className="text-sm font-semibold text-slate-900">{fullName}</p>
               <p className="text-xs text-slate-600">
                 {photoPreview
                   ? 'Đang dùng ảnh đại diện cá nhân'
                   : 'Đang dùng biểu tượng con dấu Hộ chiếu'}
               </p>
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="flex flex-wrap justify-center min-[400px]:justify-start gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3 py-1.5 min-h-[36px] rounded-md border border-[#CFC6B4] bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 min-h-[44px] rounded-md border border-[#CFC6B4] bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Chọn ảnh từ máy</span>
@@ -190,7 +190,7 @@ export function AvatarModal({
                 <button
                   type="button"
                   onClick={handleStartCamera}
-                  className="px-3 py-1.5 min-h-[36px] rounded-md border border-[#CFC6B4] bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 min-h-[44px] rounded-md border border-[#CFC6B4] bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Mở camera</span>
@@ -199,7 +199,7 @@ export function AvatarModal({
                   <button
                     type="button"
                     onClick={() => setPhotoPreview(null)}
-                    className="px-2.5 py-1.5 min-h-[36px] rounded-md text-xs font-medium text-rose-700 hover:bg-rose-50 inline-flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-2 min-h-[44px] rounded-md text-xs font-medium text-rose-700 hover:bg-rose-50 inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Gỡ ảnh</span>
@@ -329,18 +329,18 @@ export function AvatarModal({
           </div>
         </div>
 
-        <div className="px-5 py-3.5 border-t border-[#E3DCCD] flex items-center justify-end gap-2">
+        <div className="px-5 py-3.5 border-t border-[#E3DCCD] flex items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="px-4 py-2 min-h-[44px] rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             Hủy
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="px-4 py-2 min-h-[40px] rounded-lg bg-[#1E3A8A] text-white text-xs sm:text-sm font-semibold hover:bg-[#172E6E] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 min-h-[44px] rounded-lg bg-[#1E3A8A] text-white text-xs sm:text-sm font-semibold hover:bg-[#172E6E] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Check className="w-4 h-4" aria-hidden="true" />
             <span>Lưu ảnh đại diện</span>

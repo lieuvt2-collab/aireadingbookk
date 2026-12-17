@@ -728,13 +728,13 @@ export function QuizPuzzleView({
                 </div>
 
                 {/* Revealed golden word tiles */}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 py-2">
+                <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2 py-2">
                   {wordCharSlots.map((slots, wIdx) => (
-                    <div key={wIdx} className="inline-flex items-center gap-1.5">
+                    <div key={wIdx} className="inline-flex flex-wrap items-center gap-1 sm:gap-1.5">
                       {slots.map((slot) => (
                         <span
                           key={slot.flatIndex}
-                          className="w-9 h-11 sm:w-10 sm:h-12 rounded-xl bg-gradient-to-b from-[#FFE57F] to-[#F59E0B] text-[#3B1702] border-2 border-white font-display text-base sm:text-lg font-extrabold flex items-center justify-center shadow-[0_6px_14px_rgba(250,204,21,0.4)]"
+                          className="w-8 h-10 sm:w-10 sm:h-12 rounded-xl bg-gradient-to-b from-[#FFE57F] to-[#F59E0B] text-[#3B1702] border-2 border-white font-display text-sm sm:text-lg font-extrabold flex items-center justify-center shadow-[0_6px_14px_rgba(250,204,21,0.4)]"
                         >
                           {slot.displayChar}
                         </span>
@@ -879,15 +879,15 @@ export function QuizPuzzleView({
                       onCompositionEnd={(e) => handleKeywordCompositionEnd(e.currentTarget.value)}
                       onChange={(e) => handleKeywordInputChange(e.target.value)}
                       onKeyDown={handleKeywordKeyDown}
-                      className="absolute inset-0 w-full h-full opacity-0 z-10 cursor-text caret-transparent"
+                      className="absolute inset-0 w-full h-full opacity-0 z-10 cursor-text caret-transparent text-base"
                     />
 
                     <div
                       aria-hidden="true"
-                      className="flex flex-wrap items-center gap-x-5 gap-y-3 select-none"
+                      className="flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-2.5 sm:gap-y-3 select-none"
                     >
                       {wordCharSlots.map((slots, wIdx) => (
-                        <div key={wIdx} className="inline-flex items-center gap-1.5">
+                        <div key={wIdx} className="inline-flex flex-wrap items-center gap-1 sm:gap-1.5">
                           {slots.map((slot) => {
                             const charVal = normalizedLetters[slot.flatIndex] ?? '';
                             const isActiveSlot =
@@ -897,7 +897,7 @@ export function QuizPuzzleView({
                             return (
                               <div
                                 key={slot.flatIndex}
-                                className={`w-9 h-11 sm:w-11 sm:h-13 rounded-xl border-2 flex items-center justify-center font-mono text-lg sm:text-xl font-extrabold uppercase transition-colors ${
+                                className={`w-8 h-10 sm:w-11 sm:h-13 rounded-xl border-2 flex items-center justify-center font-mono text-base sm:text-xl font-extrabold uppercase transition-colors ${
                                   charVal
                                     ? 'bg-white text-[#0B224C] border-[#FDE047] shadow-[0_4px_14px_rgba(253,224,71,0.3)]'
                                     : isActiveSlot

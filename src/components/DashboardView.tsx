@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from 'react';
 import {
   ArrowLeft,
+  Award,
   BookOpen,
   Calendar,
   Camera,
@@ -49,6 +50,7 @@ import { BookWorldView } from './BookWorldView';
 import { AiCompanionModal } from './AiCompanionModal';
 import { MiniGameView } from './MiniGameView';
 import { HandbookView } from './HandbookView';
+import { LeaderboardCard } from './LeaderboardCard';
 import { MusicToggleButton } from './MusicToggleButton';
 import { PWAInstallButton } from './PWAInstallPrompt';
 import {
@@ -110,6 +112,7 @@ type SidebarView =
   | 'checkin'
   | 'minigame'
   | 'achievements'
+  | 'ranking'
   | 'handbook';
 
 function SidebarBrandLogo() {
@@ -282,6 +285,12 @@ export function DashboardView({
       Icon: TrophyLaurelIcon,
     },
     {
+      id: 'ranking',
+      label: 'Bảng xếp hạng',
+      subBadge: `Hạng #${stats.overallRank}`,
+      Icon: Award,
+    },
+    {
       id: 'handbook',
       label: 'Sổ tay hướng dẫn',
       Icon: HandbookGuideIcon,
@@ -352,7 +361,7 @@ export function DashboardView({
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Đóng menu"
-            className="md:hidden p-1.5 rounded-lg text-sky-100 hover:bg-white/10 cursor-pointer"
+            className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-sky-100 hover:bg-white/15 cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -479,7 +488,7 @@ export function DashboardView({
       )}
 
       {/* Main Continuous Sky Workspace with Sunlit Green Foliage Top Corners */}
-      <div className="flex-1 min-w-0 relative overflow-x-hidden bg-gradient-to-b from-[#6CC4FA] via-[#98D8FD] to-[#C8EAFF] flex flex-col">
+      <div className="flex-1 min-w-0 relative overflow-x-clip bg-gradient-to-b from-[#6CC4FA] via-[#98D8FD] to-[#C8EAFF] flex flex-col pb-20 md:pb-0">
         {/* Overhanging sunlit green leaves canopy along top corners */}
         {!canopyFailed && (
           <div
@@ -497,15 +506,15 @@ export function DashboardView({
         )}
 
         {/* Top-Right Floating Quản trị Admin + Đăng xuất Pills + Frosted Profile Header Card */}
-        <div className="relative z-20 px-4 sm:px-6 pt-3 pb-1 space-y-2.5">
+        <div className="relative z-20 px-3.5 sm:px-6 pt-2.5 sm:pt-3 pb-1 space-y-2.5">
           <div className="flex justify-between md:justify-end items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Mở menu AI Reading Passport - Hộ chiếu sách thông minh"
-              className="md:hidden px-3 py-1 min-h-[32px] rounded-full bg-white/96 border border-white shadow-sm text-[#0D3478] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="md:hidden px-3.5 min-h-[44px] rounded-full bg-white/96 border border-white shadow-sm text-[#0D3478] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Menu className="w-4 h-4" aria-hidden="true" />
+              <Menu className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Menu</span>
             </button>
             <div className="flex items-center gap-2">
@@ -514,7 +523,7 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={onBackToAdmin}
-                  className="px-3.5 py-1 min-h-[32px] rounded-full bg-white/96 hover:bg-white border border-white shadow-[0_4px_12px_rgba(14,74,132,0.16)] text-[#0D3478] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-3.5 min-h-[44px] md:min-h-[34px] rounded-full bg-white/96 hover:bg-white border border-white shadow-[0_4px_12px_rgba(14,74,132,0.16)] text-[#0D3478] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 text-[#E11D48]" aria-hidden="true" />
                   <span>Quay lại Admin</span>
@@ -523,7 +532,7 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="px-3.5 py-1 min-h-[32px] rounded-full bg-white/96 hover:bg-white border border-white shadow-[0_4px_12px_rgba(14,74,132,0.16)] text-[#0D3478] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-3.5 min-h-[44px] md:min-h-[34px] rounded-full bg-white/96 hover:bg-white border border-white shadow-[0_4px_12px_rgba(14,74,132,0.16)] text-[#0D3478] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5 text-[#E11D48]" aria-hidden="true" />
                   <span>Đăng xuất</span>
@@ -584,7 +593,7 @@ export function DashboardView({
                         type="button"
                         onClick={() => setEditOpen(true)}
                         aria-label="Sửa thông tin học sinh"
-                        className="p-1 rounded-lg text-[#143772] hover:bg-blue-50 transition-colors cursor-pointer shrink-0"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#143772] hover:bg-blue-50 transition-colors cursor-pointer shrink-0"
                       >
                         <Pencil className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -617,7 +626,7 @@ export function DashboardView({
                       <button
                         type="button"
                         onClick={() => setAvatarOpen(true)}
-                        className="px-4 py-1 min-h-[34px] rounded-full border border-[#B8D4F6] bg-white hover:bg-[#F0F7FF] text-[#102E63] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                        className="px-4 py-1.5 min-h-[44px] rounded-full border border-[#B8D4F6] bg-white hover:bg-[#F0F7FF] text-[#102E63] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Camera className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
                         <span>Thêm ảnh đại diện</span>
@@ -627,14 +636,14 @@ export function DashboardView({
                       <div
                         role="group"
                         aria-label="Chọn giao diện Nam hoặc Nữ"
-                        className="inline-flex items-center p-0.5 rounded-full bg-[#EFF6FF] border border-[#B8D4F6] shadow-2xs"
+                        className="inline-flex items-center p-1 rounded-full bg-[#EFF6FF] border border-[#B8D4F6] shadow-2xs"
                       >
                         <button
                           type="button"
                           disabled={isAdminInspect}
                           onClick={() => handleQuickSwitchGender('male')}
                           aria-pressed={studentGender === 'male'}
-                          className={`px-3 py-1 min-h-[30px] rounded-full text-xs font-display font-extrabold transition-all whitespace-nowrap ${
+                          className={`px-3.5 py-1 min-h-[36px] rounded-full text-xs font-display font-extrabold transition-all whitespace-nowrap ${
                             isAdminInspect ? 'cursor-default' : 'cursor-pointer'
                           } ${
                             studentGender === 'male'
@@ -649,7 +658,7 @@ export function DashboardView({
                           disabled={isAdminInspect}
                           onClick={() => handleQuickSwitchGender('female')}
                           aria-pressed={studentGender === 'female'}
-                          className={`px-3 py-1 min-h-[30px] rounded-full text-xs font-display font-extrabold transition-all whitespace-nowrap ${
+                          className={`px-3.5 py-1 min-h-[36px] rounded-full text-xs font-display font-extrabold transition-all whitespace-nowrap ${
                             isAdminInspect ? 'cursor-default' : 'cursor-pointer'
                           } ${
                             studentGender === 'female'
@@ -664,7 +673,7 @@ export function DashboardView({
                       <button
                         type="button"
                         onClick={() => setEditOpen(true)}
-                        className="px-5 py-1 min-h-[34px] rounded-full bg-gradient-to-r from-[#2864EB] to-[#133D9C] hover:from-[#1D4ED8] hover:to-[#0F317E] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-all whitespace-nowrap cursor-pointer"
+                        className="px-5 py-1.5 min-h-[44px] rounded-full bg-gradient-to-r from-[#2864EB] to-[#133D9C] hover:from-[#1D4ED8] hover:to-[#0F317E] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-all whitespace-nowrap cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Chỉnh sửa thông tin</span>
@@ -674,13 +683,13 @@ export function DashboardView({
                 </div>
 
                 {/* Right 3 Clickable Framed Storybook Stat Cards */}
-                <div className="grid grid-cols-3 gap-3 shrink-0 pt-4 xl:pt-2 items-stretch">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-4 sm:gap-3 shrink-0 pt-5 xl:pt-2 items-stretch">
                   {/* Sách đã đọc */}
                   <button
                     type="button"
                     onClick={() => setStatDetailModal('books')}
                     aria-label="Xem thông tin chi tiết Sách đã đọc"
-                    className="group relative rounded-[20px] bg-gradient-to-b from-[#EDF6FF] to-[#DFF0FF] hover:from-[#E0F0FF] hover:to-[#CFE6FF] border-2 border-[#B3D8FC] hover:border-[#60A5FA] px-3 pt-6 pb-3 text-center flex flex-col items-center justify-center min-w-[98px] sm:min-w-[118px] shadow-[0_4px_12px_rgba(24,104,196,0.1)] hover:shadow-[0_8px_20px_rgba(24,104,196,0.2)] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
+                    className="group relative rounded-[20px] bg-gradient-to-b from-[#EDF6FF] to-[#DFF0FF] hover:from-[#E0F0FF] hover:to-[#CFE6FF] border-2 border-[#B3D8FC] hover:border-[#60A5FA] px-3 pt-6 pb-3 min-h-[84px] text-center flex flex-col items-center justify-center min-w-0 sm:min-w-[118px] shadow-[0_4px_12px_rgba(24,104,196,0.1)] hover:shadow-[0_8px_20px_rgba(24,104,196,0.2)] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
                   >
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2 transition-transform duration-150 group-hover:scale-108">
                       <OpenBookStatTopIcon />
@@ -701,7 +710,7 @@ export function DashboardView({
                     type="button"
                     onClick={() => setStatDetailModal('rank')}
                     aria-label="Xem thông tin chi tiết Thứ hạng"
-                    className="group relative rounded-[22px] bg-gradient-to-b from-[#FFF9DD] via-[#FFEFB2] to-[#FDE08B] hover:brightness-[1.03] border-[2.5px] border-[#F59E0B] px-3 pt-6 pb-2.5 text-center flex flex-col items-center justify-center min-w-[110px] sm:min-w-[136px] shadow-[0_6px_18px_rgba(245,158,11,0.28)] hover:shadow-[0_10px_24px_rgba(245,158,11,0.38)] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#D97706]"
+                    className="group relative rounded-[22px] bg-gradient-to-b from-[#FFF9DD] via-[#FFEFB2] to-[#FDE08B] hover:brightness-[1.03] border-[2.5px] border-[#F59E0B] px-3 pt-6 pb-2.5 min-h-[84px] text-center flex flex-col items-center justify-center min-w-0 sm:min-w-[136px] shadow-[0_6px_18px_rgba(245,158,11,0.28)] hover:shadow-[0_10px_24px_rgba(245,158,11,0.38)] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#D97706]"
                   >
                     <div className="absolute -top-6 left-1/2 -translate-x-1/2 transition-transform duration-150 group-hover:scale-108">
                       <CrownLaurelStatTopIcon />
@@ -724,7 +733,7 @@ export function DashboardView({
                     type="button"
                     onClick={() => setStatDetailModal('lastRead')}
                     aria-label="Xem thông tin chi tiết Lần đọc gần nhất"
-                    className="group relative rounded-[20px] bg-gradient-to-b from-[#F5F1FF] to-[#EAE2FF] hover:from-[#EDE6FF] hover:to-[#DFD3FF] border-2 border-[#D2C2FA] hover:border-[#A78BFA] px-3 pt-6 pb-3 text-center flex flex-col items-center justify-center min-w-[98px] sm:min-w-[118px] shadow-[0_4px_12px_rgba(124,58,237,0.1)] hover:shadow-[0_8px_20px_rgba(124,58,237,0.2)] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#7C3AED]"
+                    className="group relative rounded-[20px] bg-gradient-to-b from-[#F5F1FF] to-[#EAE2FF] hover:from-[#EDE6FF] hover:to-[#DFD3FF] border-2 border-[#D2C2FA] hover:border-[#A78BFA] px-3 pt-6 pb-3 min-h-[84px] text-center flex flex-col items-center justify-center min-w-0 sm:min-w-[118px] shadow-[0_4px_12px_rgba(124,58,237,0.1)] hover:shadow-[0_8px_20px_rgba(124,58,237,0.2)] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#7C3AED]"
                   >
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2 transition-transform duration-150 group-hover:scale-108">
                       <PinkCalendarStatTopIcon />
@@ -749,7 +758,7 @@ export function DashboardView({
         {activeView === 'home' ? (
           <div className="relative z-10 flex-1 w-full flex flex-col">
             {/* Illustrated Library Hero Banner with prominent App Icon Crest */}
-            <section className="relative w-full min-h-[210px] sm:min-h-[240px] lg:min-h-[260px] overflow-hidden bg-gradient-to-b from-[#0A47A8] via-[#1262D1] to-[#6CC4FA] -mt-10 pt-9 flex items-center justify-center">
+            <section className="relative w-full min-h-[155px] sm:min-h-[240px] lg:min-h-[260px] overflow-hidden bg-gradient-to-b from-[#0A47A8] via-[#1262D1] to-[#6CC4FA] -mt-3 sm:-mt-10 pt-3 sm:pt-9 flex items-center justify-center">
               <img
                 src={heroBannerImg}
                 alt={
@@ -771,22 +780,22 @@ export function DashboardView({
               />
 
               {/* Centered Embossed Title & Golden Ribbon with Book+FPT Crest */}
-              <div className="relative z-10 px-4 py-4 text-center flex flex-col items-center max-w-2xl">
-                <div className="mb-3">
+              <div className="relative z-10 px-4 py-3 sm:py-4 text-center flex flex-col items-center max-w-2xl">
+                <div className="hidden sm:block mb-3">
                   <PassportBookFptCrest size="md" />
                 </div>
-                <h1 className="font-display text-2xl sm:text-3xl lg:text-[38px] font-extrabold tracking-wide text-white leading-none drop-shadow-[0_4px_12px_rgba(4,22,68,0.7)]">
+                <h1 className="font-display text-xl sm:text-3xl lg:text-[38px] font-extrabold tracking-wide text-white leading-none drop-shadow-[0_4px_12px_rgba(4,22,68,0.7)]">
                   AI READING PASSPORT
                 </h1>
 
                 {/* Golden Ribbon Banner */}
-                <div className="mt-1.5 px-6 sm:px-8 py-0.5 rounded-full bg-gradient-to-b from-[#FFF3A8] via-[#FACC15] to-[#E59A1A] border-2 border-[#92400E] shadow-[0_6px_16px_rgba(4,22,68,0.4)]">
-                  <span className="font-display text-xs sm:text-sm font-extrabold tracking-[0.08em] text-[#451A03]">
+                <div className="mt-1.5 px-5 sm:px-8 py-0.5 rounded-full bg-gradient-to-b from-[#FFF3A8] via-[#FACC15] to-[#E59A1A] border-2 border-[#92400E] shadow-[0_6px_16px_rgba(4,22,68,0.4)]">
+                  <span className="font-display text-[11px] sm:text-sm font-extrabold tracking-[0.08em] text-[#451A03]">
                     HỘ CHIẾU SÁCH THÔNG MINH
                   </span>
                 </div>
 
-                <p className="mt-1.5 text-xs sm:text-sm font-display font-bold text-white drop-shadow-[0_2px_6px_rgba(4,22,68,0.7)]">
+                <p className="mt-1.5 text-[11.5px] sm:text-sm font-display font-bold text-white drop-shadow-[0_2px_6px_rgba(4,22,68,0.7)]">
                   {PRODUCT_SLOGAN}
                 </p>
               </div>
@@ -1154,6 +1163,46 @@ export function DashboardView({
             />
           )}
 
+          {activeView === 'ranking' && (
+            <div className="space-y-4">
+              <section className="rounded-[24px] bg-gradient-to-r from-[#0A3A96] via-[#1353BD] to-[#1D4ED8] text-white p-5 sm:p-6 shadow-md">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <p className="font-mono text-[11px] font-bold text-[#FFE57F] tracking-wider">
+                      BẢNG VÀNG READER FSC
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                      Thứ hạng hiện tại: #{stats.overallRank}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-sky-100">
+                      {citizen.fullName} · Lớp {citizen.className} · {stats.totalBooks} cuốn đã duyệt · Điểm AI TB {stats.avgQuizScore}%
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    {!isAdminInspect && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCheckInForBook(stats.totalBooks + 1)}
+                        className="px-4 py-2 min-h-[44px] rounded-full bg-gradient-to-b from-[#FFF199] via-[#FACC15] to-[#F59E0B] text-[#2B1700] text-xs font-display font-extrabold cursor-pointer"
+                      >
+                        Check-in cuốn #{stats.totalBooks + 1}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleSelectNav('achievements')}
+                      className="px-4 py-2 min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Xem Huy hiệu
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <LeaderboardCard data={leaderboardData} currentCitizenId={citizen.citizenId} />
+            </div>
+          )}
+
           {activeView === 'handbook' && (
             <HandbookView
               citizen={citizen}
@@ -1165,6 +1214,95 @@ export function DashboardView({
           )}
           </div>
         )}
+
+        {/* Mobile App-like Fixed Bottom Tab Bar (< md) */}
+        <nav
+          aria-label="Thanh điều hướng nhanh trên điện thoại"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/96 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-6px_22px_rgba(8,48,126,0.14)] pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-5 items-stretch">
+            <button
+              type="button"
+              onClick={() => handleSelectNav('passport')}
+              className={`min-h-[54px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                activeView === 'passport' || activeView === 'home'
+                  ? 'text-[#1D4ED8] bg-[#EFF6FF]/90'
+                  : 'text-slate-600'
+              }`}
+            >
+              <PassportBookIcon className="w-5 h-5 shrink-0" />
+              <span className="truncate max-w-full">Hộ chiếu</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectNav('library')}
+              className={`min-h-[54px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                activeView === 'library'
+                  ? 'text-[#1D4ED8] bg-[#EFF6FF]/90'
+                  : 'text-slate-600'
+              }`}
+            >
+              <BookOpen className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span className="truncate max-w-full">Tủ sách</span>
+            </button>
+
+            {isAdminInspect ? (
+              <button
+                type="button"
+                onClick={() => handleSelectNav('history')}
+                className={`min-h-[54px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                  activeView === 'history'
+                    ? 'text-[#1D4ED8] bg-[#EFF6FF]/90'
+                    : 'text-slate-600'
+                }`}
+              >
+                <HistoryCalendarIcon className="w-5 h-5 shrink-0" />
+                <span className="truncate max-w-full">Lịch sử</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSelectNav('checkin')}
+                className={`min-h-[54px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                  activeView === 'checkin'
+                    ? 'text-[#B45309] bg-[#FEF9E7]'
+                    : 'text-slate-700'
+                }`}
+              >
+                <CheckInPinIcon className="w-5 h-5 shrink-0" />
+                <span className="truncate max-w-full">Check-in</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleSelectNav('ranking')}
+              className={`min-h-[54px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                activeView === 'ranking'
+                  ? 'text-[#1D4ED8] bg-[#EFF6FF]/90'
+                  : 'text-slate-600'
+              }`}
+            >
+              <Award className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span className="truncate max-w-full">Xếp hạng</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className={`min-h-[54px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                mobileMenuOpen ||
+                ['history', 'minigame', 'achievements', 'handbook'].includes(activeView)
+                  ? 'text-[#1D4ED8] bg-[#EFF6FF]/90'
+                  : 'text-slate-600'
+              }`}
+            >
+              <Menu className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span className="truncate max-w-full">Thêm</span>
+            </button>
+          </div>
+        </nav>
       </div>
 
       <EditProfileModal
@@ -1224,17 +1362,17 @@ export function DashboardView({
                 type="button"
                 onClick={() => setStatDetailModal(null)}
                 aria-label="Đóng cửa sổ chi tiết"
-                className="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shrink-0"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
               {statDetailModal === 'books' && (
                 <>
-                  <div className="grid grid-cols-3 gap-2.5 text-center">
+                  <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2.5 text-center">
                     <div className="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-3">
                       <p className="text-[11px] font-semibold text-slate-600">Tổng đã đọc</p>
                       <p className="font-display text-xl font-extrabold text-[#0B2D73] tabular-nums">
@@ -1316,7 +1454,7 @@ export function DashboardView({
                           setStatDetailModal(null);
                           handleOpenCheckInForBook(stats.totalBooks + 1);
                         }}
-                        className="px-4 py-2 rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] text-[#0B224C] text-xs font-display font-extrabold cursor-pointer"
+                        className="px-4 py-2 min-h-[44px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] text-[#0B224C] text-xs font-display font-extrabold cursor-pointer"
                       >
                         Check-in cuốn #{stats.totalBooks + 1}
                       </button>
@@ -1327,7 +1465,7 @@ export function DashboardView({
                         setStatDetailModal(null);
                         handleSelectNav('history');
                       }}
-                      className="px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-bold cursor-pointer"
+                      className="px-4 py-2 min-h-[44px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-bold cursor-pointer"
                     >
                       Xem toàn bộ Lịch sử
                     </button>

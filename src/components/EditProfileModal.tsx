@@ -70,10 +70,10 @@ export function EditProfileModal({
       role="dialog"
       aria-modal="true"
       aria-label="Chỉnh sửa thông tin Hộ chiếu"
-      className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
     >
-      <div className="passport-paper w-full max-w-lg rounded-xl border border-[#D4CBB8] shadow-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E3DCCD] flex items-center justify-between gap-4">
+      <div className="passport-paper w-full max-w-lg rounded-xl border border-[#D4CBB8] shadow-xl overflow-hidden max-h-[94dvh] flex flex-col">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#E3DCCD] flex items-center justify-between gap-4 shrink-0">
           <div>
             <h2 className="font-display text-lg font-bold text-[#1E3A8A]">
               Chỉnh sửa thông tin Hộ chiếu
@@ -84,13 +84,13 @@ export function EditProfileModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp thoại chỉnh sửa thông tin"
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-[#EAE3D3]/60 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-[#EAE3D3]/60 cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 overflow-y-auto">
           {allowFullNameEdit && (
             <div>
               <label
@@ -105,7 +105,7 @@ export function EditProfileModal({
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
               />
             </div>
           )}
@@ -174,7 +174,7 @@ export function EditProfileModal({
                 value={className}
                 onChange={(e) => setClassName(e.target.value)}
                 placeholder="Ví dụ: 5A1"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
               />
             </div>
 
@@ -192,7 +192,7 @@ export function EditProfileModal({
                 maxLength={30}
                 value={schoolYear}
                 onChange={(e) => setSchoolYear(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white font-mono text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
               />
             </div>
           </div>
@@ -205,7 +205,7 @@ export function EditProfileModal({
                   key={preset}
                   type="button"
                   onClick={() => setSchoolYear(preset)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-mono font-semibold border transition-colors cursor-pointer ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-mono font-semibold border transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                       : 'bg-white text-slate-700 border-[#D8D0C0] hover:bg-[#F3EFE4]'
@@ -232,7 +232,7 @@ export function EditProfileModal({
                 maxLength={50}
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
               />
             </div>
 
@@ -250,7 +250,7 @@ export function EditProfileModal({
                 maxLength={60}
                 value={favoriteGenre}
                 onChange={(e) => setFavoriteGenre(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#CFC6B4] bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
               />
             </div>
           </div>
@@ -263,13 +263,13 @@ export function EditProfileModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 min-h-[44px] rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
-              className="px-4 py-2 min-h-[40px] rounded-lg bg-[#1E3A8A] text-white text-xs sm:text-sm font-semibold hover:bg-[#172E6E] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 min-h-[44px] rounded-lg bg-[#1E3A8A] text-white text-xs sm:text-sm font-semibold hover:bg-[#172E6E] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
               <span>Lưu thay đổi</span>

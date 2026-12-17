@@ -224,7 +224,7 @@ export function HandbookView({
                   key={sec.id}
                   type="button"
                   onClick={() => jumpToSection(sec.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-display font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer border ${
+                  className={`px-3.5 py-2 min-h-[44px] rounded-full text-xs font-display font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer border ${
                     selected
                       ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-xs'
                       : 'bg-white hover:bg-[#EFF6FF] text-[#143772] border-[#CBE0F8]'
@@ -358,7 +358,7 @@ export function HandbookView({
             <button
               type="button"
               onClick={() => onNavigate('passport')}
-              className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#2864EB] to-[#133D9C] hover:brightness-105 text-white text-xs font-display font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+              className="w-full py-2.5 px-4 min-h-[44px] rounded-full bg-gradient-to-r from-[#2864EB] to-[#133D9C] hover:brightness-105 text-white text-xs font-display font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
             >
               <span>Mở Hộ chiếu cá nhân</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -461,7 +461,7 @@ export function HandbookView({
               <button
                 type="button"
                 onClick={() => onNavigate('home')}
-                className="px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 min-h-[44px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Xem Reading Map trên Trang chủ</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -563,7 +563,7 @@ export function HandbookView({
           <button
             type="button"
             onClick={() => onNavigate('library')}
-            className="px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 min-h-[44px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>Khám phá Thư viện sách</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -696,7 +696,7 @@ export function HandbookView({
               <button
                 type="button"
                 onClick={() => onNavigate('checkin')}
-                className="w-full py-2.5 px-4 rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#2B1700] border border-[#D97706] text-xs font-display font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                className="w-full py-2.5 px-4 min-h-[44px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#2B1700] border border-[#D97706] text-xs font-display font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <span>Đi tới Check-in đọc sách</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -796,7 +796,7 @@ export function HandbookView({
           <button
             type="button"
             onClick={() => onNavigate('minigame')}
-            className="px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="px-4 py-2 min-h-[44px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <span>Vào Kho báu Mini Game</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -907,7 +907,7 @@ export function HandbookView({
           <button
             type="button"
             onClick={() => onNavigate('achievements')}
-            className="px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 min-h-[44px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>Mở Thành tích &amp; Huy hiệu</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -966,7 +966,7 @@ export function HandbookView({
             <button
               type="button"
               onClick={() => onNavigate('history')}
-              className="w-fit px-4 py-2 rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              className="w-fit px-4 py-2 min-h-[44px] rounded-full bg-[#1D4ED8] hover:bg-[#153A75] text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>Xem Lịch sử đọc sách</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1001,7 +1001,7 @@ export function HandbookView({
             <button
               type="button"
               onClick={() => onNavigate('library')}
-              className="w-fit px-4 py-2 rounded-full bg-gradient-to-r from-[#EA580C] to-[#D97706] hover:brightness-105 text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              className="w-fit px-4 py-2 min-h-[44px] rounded-full bg-gradient-to-r from-[#EA580C] to-[#D97706] hover:brightness-105 text-white text-xs font-display font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>Mở Thư viện &amp; Góc Chia sẻ</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1051,7 +1051,7 @@ export function HandbookView({
             <button
               type="button"
               onClick={onOpenAiAssistant}
-              className="w-full py-2 px-4 rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] text-[#1B1200] font-display text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md cursor-pointer hover:brightness-105"
+              className="w-full py-2.5 px-4 min-h-[44px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] text-[#1B1200] font-display text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md cursor-pointer hover:brightness-105"
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Trò chuyện với Robot AI ngay</span>

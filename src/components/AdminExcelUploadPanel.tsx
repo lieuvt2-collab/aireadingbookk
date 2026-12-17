@@ -592,7 +592,7 @@ export function AdminExcelUploadPanel({
                   aria-label="Chọn trang tính (Sheet)"
                   value={selectedSheetIndex}
                   onChange={(e) => setSelectedSheetIndex(Number(e.target.value))}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800"
+                  className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-base sm:text-xs font-bold text-slate-800"
                 >
                   {parsedFile.sheets.map((sh, idx) => (
                     <option key={`${sh.name}-${idx}`} value={idx}>
@@ -604,49 +604,58 @@ export function AdminExcelUploadPanel({
               <button
                 type="button"
                 onClick={resetFileState}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
               >
                 Chọn file khác
               </button>
             </div>
           </div>
 
-          {/* Preview Table */}
+          {/* Preview Cards (Mobile) + Table (Desktop) */}
           {validCount > 0 && (
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="rounded-lg border border-slate-200 overflow-hidden">
               {target === 'students' && studentExtraction ? (
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] uppercase">
-                    <tr>
-                      <th className="py-2 px-3 font-bold">Mã HS</th>
-                      <th className="py-2 px-3 font-bold">Họ và tên</th>
-                      <th className="py-2 px-3 font-bold">Lớp</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
+                <>
+                  <div className="md:hidden divide-y divide-slate-100">
                     {studentExtraction.students.slice(0, 6).map((st, idx) => (
-                      <tr key={`${st.citizenId}-${idx}`}>
-                        <td className="py-2 px-3 font-mono font-semibold text-[#1D3E8A]">
-                          {st.citizenId}
-                        </td>
-                        <td className="py-2 px-3 font-semibold text-slate-900">{st.fullName}</td>
-                        <td className="py-2 px-3 text-slate-700">{st.className}</td>
-                      </tr>
+                      <div key={`${st.citizenId}-${idx}`} className="p-3 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 truncate">{st.fullName}</p>
+                          <p className="font-mono text-[#1D3E8A] font-semibold">{st.citizenId}</p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold shrink-0">
+                          {st.className}
+                        </span>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] uppercase">
+                        <tr>
+                          <th className="py-2 px-3 font-bold">Mã HS</th>
+                          <th className="py-2 px-3 font-bold">Họ và tên</th>
+                          <th className="py-2 px-3 font-bold">Lớp</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {studentExtraction.students.slice(0, 6).map((st, idx) => (
+                          <tr key={`${st.citizenId}-${idx}`}>
+                            <td className="py-2 px-3 font-mono font-semibold text-[#1D3E8A]">
+                              {st.citizenId}
+                            </td>
+                            <td className="py-2 px-3 font-semibold text-slate-900">{st.fullName}</td>
+                            <td className="py-2 px-3 text-slate-700">{st.className}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               ) : (
                 bookExtraction && (
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] uppercase">
-                      <tr>
-                        <th className="py-2 px-3 font-bold w-16">Bìa</th>
-                        <th className="py-2 px-3 font-bold">Tên sách &amp; Tác giả</th>
-                        <th className="py-2 px-3 font-bold">Tóm tắt (nguyên văn từ file)</th>
-                        <th className="py-2 px-3 font-bold">Danh mục</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
+                  <>
+                    <div className="md:hidden divide-y divide-slate-100">
                       {bookExtraction.books.slice(0, 6).map((bk, idx) => {
                         const effectiveShelfId = applyShelfToAll
                           ? shelfId
@@ -656,48 +665,92 @@ export function AdminExcelUploadPanel({
                           'Chưa chọn';
                         const previewSrc = previewBlobUrls[idx] || bk.coverImageUrl;
                         return (
-                          <tr key={`${bk.title}-${idx}`} className="align-top">
-                            <td className="py-2 px-3">
-                              {previewSrc ? (
-                                <img
-                                  src={previewSrc}
-                                  alt={`Bìa ${bk.title}`}
-                                  referrerPolicy="no-referrer"
-                                  className="w-11 h-15 object-contain rounded border border-slate-200 bg-white shadow-2xs"
-                                />
-                              ) : (
-                                <div className="w-11 h-15 rounded border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-slate-400">
-                                  <ImageIcon className="w-4 h-4" aria-hidden="true" />
-                                </div>
-                              )}
-                            </td>
-                            <td className="py-2 px-3">
+                          <div key={`${bk.title}-${idx}`} className="p-3 flex items-start gap-3 text-xs">
+                            {previewSrc ? (
+                              <img
+                                src={previewSrc}
+                                alt={`Bìa ${bk.title}`}
+                                referrerPolicy="no-referrer"
+                                className="w-11 h-15 object-contain rounded border border-slate-200 bg-white shadow-2xs shrink-0"
+                              />
+                            ) : (
+                              <div className="w-11 h-15 rounded border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-slate-400 shrink-0">
+                                <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1 space-y-1">
                               <p className="font-bold text-slate-900">{bk.title}</p>
-                              <p className="text-[11px] text-slate-600 mt-0.5">
-                                {bk.author}
-                                {bk.publisher ? ` · ${bk.publisher}` : ''}
-                                {bk.year ? ` (${bk.year})` : ''}
-                              </p>
-                            </td>
-                            <td className="py-2 px-3 max-w-md">
-                              {bk.summary ? (
-                                <p className="text-[11px] text-slate-700 whitespace-pre-line line-clamp-4 leading-relaxed">
-                                  {bk.summary}
-                                </p>
-                              ) : (
-                                <span className="text-[11px] italic text-slate-400">
-                                  (Chưa có cột tóm tắt)
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-2 px-3 font-semibold text-[#1D3E8A] whitespace-nowrap">
-                              {resolvedShelf}
-                            </td>
-                          </tr>
+                              <p className="text-[11px] text-slate-600">{bk.author}</p>
+                              <p className="text-[11px] font-semibold text-[#1D3E8A]">{resolvedShelf}</p>
+                            </div>
+                          </div>
                         );
                       })}
-                    </tbody>
-                  </table>
+                    </div>
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] uppercase">
+                          <tr>
+                            <th className="py-2 px-3 font-bold w-16">Bìa</th>
+                            <th className="py-2 px-3 font-bold">Tên sách &amp; Tác giả</th>
+                            <th className="py-2 px-3 font-bold">Tóm tắt (nguyên văn từ file)</th>
+                            <th className="py-2 px-3 font-bold">Danh mục</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {bookExtraction.books.slice(0, 6).map((bk, idx) => {
+                            const effectiveShelfId = applyShelfToAll
+                              ? shelfId
+                              : (bk.shelfId ?? shelfId);
+                            const resolvedShelf =
+                              BOOK_SHELVES.find((s) => s.id === effectiveShelfId)?.shortTitle ??
+                              'Chưa chọn';
+                            const previewSrc = previewBlobUrls[idx] || bk.coverImageUrl;
+                            return (
+                              <tr key={`${bk.title}-${idx}`} className="align-top">
+                                <td className="py-2 px-3">
+                                  {previewSrc ? (
+                                    <img
+                                      src={previewSrc}
+                                      alt={`Bìa ${bk.title}`}
+                                      referrerPolicy="no-referrer"
+                                      className="w-11 h-15 object-contain rounded border border-slate-200 bg-white shadow-2xs"
+                                    />
+                                  ) : (
+                                    <div className="w-11 h-15 rounded border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-slate-400">
+                                      <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-2 px-3">
+                                  <p className="font-bold text-slate-900">{bk.title}</p>
+                                  <p className="text-[11px] text-slate-600 mt-0.5">
+                                    {bk.author}
+                                    {bk.publisher ? ` · ${bk.publisher}` : ''}
+                                    {bk.year ? ` (${bk.year})` : ''}
+                                  </p>
+                                </td>
+                                <td className="py-2 px-3 max-w-md">
+                                  {bk.summary ? (
+                                    <p className="text-[11px] text-slate-700 whitespace-pre-line line-clamp-4 leading-relaxed">
+                                      {bk.summary}
+                                    </p>
+                                  ) : (
+                                    <span className="text-[11px] italic text-slate-400">
+                                      (Chưa có cột tóm tắt)
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-3 font-semibold text-[#1D3E8A] whitespace-nowrap">
+                                  {resolvedShelf}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 )
               )}
               {validCount > 6 && (
@@ -712,7 +765,7 @@ export function AdminExcelUploadPanel({
             <button
               type="button"
               onClick={resetFileState}
-              className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
             >
               Hủy bỏ
             </button>
@@ -720,7 +773,7 @@ export function AdminExcelUploadPanel({
               type="button"
               disabled={importing || validCount === 0}
               onClick={() => void handleConfirmImport()}
-              className="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-xs cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] disabled:opacity-50 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-xs cursor-pointer"
             >
               <Upload className="w-4 h-4" aria-hidden="true" />
               <span>

@@ -23,8 +23,8 @@ export function PWAInstallButton({ variant = 'header-dark' }: PWAInstallButtonPr
 
   const buttonClass =
     variant === 'header-light'
-      ? 'px-3 py-1 min-h-[32px] rounded-full bg-white/96 hover:bg-white border border-white shadow-[0_4px_12px_rgba(14,74,132,0.16)] text-[#0D3478] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer'
-      : 'px-3.5 py-2 min-h-[40px] rounded-full bg-white/14 hover:bg-white/24 text-white border border-sky-200/40 text-xs sm:text-sm font-display font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer';
+      ? 'px-3 py-1.5 min-h-[40px] sm:min-h-[34px] rounded-full bg-white/96 hover:bg-white border border-white shadow-[0_4px_12px_rgba(14,74,132,0.16)] text-[#0D3478] text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer'
+      : 'px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-full bg-white/14 hover:bg-white/24 text-white border border-sky-200/40 text-xs sm:text-sm font-display font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer';
 
   return (
     <>
@@ -82,7 +82,7 @@ export function PWAInstallButton({ variant = 'header-dark' }: PWAInstallButtonPr
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
                 aria-label="Đóng hướng dẫn"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -113,7 +113,7 @@ export function PWAInstallButton({ variant = 'header-dark' }: PWAInstallButtonPr
             <button
               type="button"
               onClick={() => setShowIOSGuide(false)}
-              className="w-full min-h-[42px] rounded-xl bg-[#08307E] hover:bg-[#0A3E9E] text-white font-display text-sm font-bold cursor-pointer transition-colors"
+              className="w-full min-h-[44px] rounded-xl bg-[#08307E] hover:bg-[#0A3E9E] text-white font-display text-sm font-bold cursor-pointer transition-colors"
             >
               Đã hiểu
             </button>
@@ -153,7 +153,7 @@ export function PWAInstallBanner({ hidden = false }: { hidden?: boolean }) {
   return (
     <aside
       aria-label="Gợi ý cài đặt ứng dụng"
-      className="no-print fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-4 sm:right-4 sm:max-w-[340px] z-40 rounded-2xl bg-[#08307E]/96 backdrop-blur-md text-white border border-sky-200/35 shadow-[0_12px_32px_rgba(4,20,58,0.42)] px-3.5 py-3"
+      className="no-print fixed bottom-20 md:bottom-4 right-3 left-3 sm:left-auto sm:right-4 sm:max-w-[340px] z-30 rounded-2xl bg-[#08307E]/96 backdrop-blur-md text-white border border-sky-200/35 shadow-[0_12px_32px_rgba(4,20,58,0.42)] px-3.5 py-3"
     >
       <div className="flex items-start gap-2.5">
         <img
@@ -175,7 +175,7 @@ export function PWAInstallBanner({ hidden = false }: { hidden?: boolean }) {
               <button
                 type="button"
                 onClick={() => void install()}
-                className="mt-2 px-3 py-1.5 rounded-full bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] hover:brightness-105 text-[#0B224C] border border-[#FFFCE0] text-xs font-display font-extrabold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className="mt-2 min-h-[44px] px-4 py-1.5 rounded-full bg-gradient-to-b from-[#FFF199] via-[#FDBB2D] to-[#F59E0B] hover:brightness-105 text-[#0B224C] border border-[#FFFCE0] text-xs font-display font-extrabold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Cài đặt ứng dụng</span>
@@ -196,7 +196,7 @@ export function PWAInstallBanner({ hidden = false }: { hidden?: boolean }) {
           type="button"
           onClick={handleDismiss}
           aria-label="Đóng thông báo cài đặt"
-          className="p-1 rounded-lg text-sky-200/80 hover:text-white hover:bg-white/10 shrink-0 cursor-pointer"
+          className="min-w-[44px] min-h-[44px] -mt-1 -mr-1 flex items-center justify-center rounded-lg text-sky-200/80 hover:text-white hover:bg-white/10 shrink-0 cursor-pointer"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -215,7 +215,7 @@ export function OfflineStatusBanner() {
   return (
     <div
       role="status"
-      className="no-print fixed bottom-3 left-3 z-40 rounded-full bg-amber-500 text-white px-3.5 py-1.5 text-xs font-bold shadow-lg inline-flex items-center gap-2"
+      className="no-print fixed bottom-20 md:bottom-3 left-3 z-30 rounded-full bg-amber-500 text-white px-3.5 py-1.5 text-xs font-bold shadow-lg inline-flex items-center gap-2"
     >
       <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>Đang ngoại tuyến — đang dùng dữ liệu đã lưu</span>

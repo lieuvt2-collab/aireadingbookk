@@ -1333,14 +1333,14 @@ export function AdminModal({
       role="dialog"
       aria-modal="true"
       aria-label="Giao Diện Quản Trị Admin"
-      className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-5"
+      className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-0 sm:p-5"
     >
-      <div className="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-white w-full max-w-6xl h-[100dvh] sm:h-auto sm:max-h-[92vh] rounded-none sm:rounded-2xl border-0 sm:border sm:border-slate-200 shadow-2xl flex flex-col overflow-hidden">
         {/* Clean White Header matching reference Admin screenshot */}
-        <div className="px-5 sm:px-7 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-white">
-          <div className="flex items-center gap-2.5">
+        <div className="px-4 sm:px-7 py-3 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <ShieldCheck className="w-5 h-5 text-[#1D3E8A] shrink-0" aria-hidden="true" />
-            <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#0F244D]">
+            <h2 className="font-display text-base sm:text-xl font-extrabold text-[#0F244D] truncate">
               Giao Diện Quản Trị Admin
             </h2>
           </div>
@@ -1348,7 +1348,7 @@ export function AdminModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng cửa sổ quản trị"
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -1449,7 +1449,7 @@ export function AdminModal({
                     value={loginEmailInput}
                     onChange={(e) => setLoginEmailInput(e.target.value)}
                     placeholder="Ví dụ: tenban@gmail.com"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white text-sm font-medium text-slate-900 focus:outline-none focus:border-[#2563EB] transition-colors"
+                    className="w-full min-h-[46px] pl-10 pr-3.5 py-2.5 rounded-xl border-2 border-[#D4E6FA] bg-[#F8FBFF] focus:bg-white text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-[#2563EB] transition-colors"
                   />
                 </div>
               </div>
@@ -1471,7 +1471,7 @@ export function AdminModal({
             </form>
           </div>
         ) : (
-        <div ref={adminScrollRef} className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
+        <div ref={adminScrollRef} className="flex-1 overflow-y-auto px-4 sm:px-7 py-4 sm:py-5 space-y-5">
           {/* Session Info + Live Inline Metrics + Action Buttons */}
           <div className="pb-5 border-b border-slate-200 space-y-3">
             <div className="space-y-1.5 text-xs sm:text-sm">
@@ -1483,7 +1483,7 @@ export function AdminModal({
                     ? 'Admin gốc'
                     : 'Admin'}
                 ):{' '}
-                <strong className="text-slate-900 font-bold">
+                <strong className="text-slate-900 font-bold break-all">
                   {sessionEmail}
                 </strong>
               </p>
@@ -1507,11 +1507,11 @@ export function AdminModal({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={handleReload}
-                className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 inline-flex items-center gap-2 transition-colors cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 inline-flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4 text-slate-500" aria-hidden="true" />
                 <span>Tải lại dữ liệu</span>
@@ -1520,7 +1520,7 @@ export function AdminModal({
               <button
                 type="button"
                 onClick={handleSyncTop5}
-                className="px-3.5 py-2 rounded-xl border border-[#1D3E8A] bg-white hover:bg-blue-50 text-xs sm:text-sm font-semibold text-[#1D3E8A] inline-flex items-center gap-2 transition-colors cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#1D3E8A] bg-white hover:bg-blue-50 text-xs sm:text-sm font-semibold text-[#1D3E8A] inline-flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
                 <span>Đồng bộ Top 5</span>
@@ -1533,7 +1533,7 @@ export function AdminModal({
                     setExcelUploaderTarget(tab === 'library' ? 'books' : 'students');
                     setShowExcelUploader((s) => !s);
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#1D3E8A] hover:bg-[#152F6E] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1D3E8A] hover:bg-[#152F6E] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
                 >
                   <Upload className="w-4 h-4" aria-hidden="true" />
                   <span>Đẩy file Excel lên</span>
@@ -1543,7 +1543,7 @@ export function AdminModal({
               <button
                 type="button"
                 onClick={() => void handleDownloadXlsx()}
-                className="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
               >
                 <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
                 <span>Xuất Excel (.xlsx)</span>
@@ -1552,7 +1552,7 @@ export function AdminModal({
               <button
                 type="button"
                 onClick={() => void handleAdminLogout()}
-                className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors cursor-pointer"
               >
                 Đăng xuất
               </button>
@@ -1600,7 +1600,7 @@ export function AdminModal({
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`relative px-2.5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 text-center leading-snug transition-all cursor-pointer ${
+                  className={`relative min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 text-center leading-snug transition-all cursor-pointer ${
                     active
                       ? 'bg-[#1D3E8A] text-white shadow-sm'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
@@ -1663,7 +1663,7 @@ export function AdminModal({
                       key={pill.id}
                       type="button"
                       onClick={() => setApprovalFilter(pill.id)}
-                      className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                      className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                         isActive
                           ? pill.tone === 'amber'
                             ? 'bg-amber-500 border-amber-600 text-white'
@@ -1801,14 +1801,14 @@ export function AdminModal({
                                     setReviewNotes((prev) => ({ ...prev, [book.id]: e.target.value }))
                                   }
                                   placeholder="Ghi chú / lý do nếu từ chối (ví dụ: Tên sách chưa rõ ràng)..."
-                                  className="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D3E8A]"
+                                  className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D3E8A]"
                                 />
-                                <div className="flex items-center gap-2 shrink-0">
+                                <div className="flex flex-wrap items-center gap-2 shrink-0">
                                   <button
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleReviewBook(book.id, 'approved')}
-                                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                                    className="flex-1 sm:flex-none justify-center min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                                   >
                                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                                     <span>Phê duyệt &amp; Công nhận</span>
@@ -1817,7 +1817,7 @@ export function AdminModal({
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleReviewBook(book.id, 'rejected')}
-                                    className="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-rose-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                                    className="min-h-[44px] px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-rose-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                                   >
                                     <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                                     <span>Từ chối</span>
@@ -1837,7 +1837,7 @@ export function AdminModal({
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => void handleReviewBook(book.id, 'approved')}
-                                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                                      className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
                                     >
                                       Phê duyệt lại
                                     </button>
@@ -1846,7 +1846,7 @@ export function AdminModal({
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => void handleReviewBook(book.id, 'rejected')}
-                                      className="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer"
+                                      className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer"
                                     >
                                       Hủy công nhận
                                     </button>
@@ -1855,7 +1855,7 @@ export function AdminModal({
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleDeleteBookSubmission(book.id)}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
                                     aria-label={`Xóa bản ghi sách ${book.title}`}
                                   >
                                     <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -1890,7 +1890,7 @@ export function AdminModal({
                   <button
                     type="button"
                     onClick={() => void handleDownloadXlsx()}
-                    className="px-3.5 py-1.5 rounded-lg border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Xuất Excel (.xlsx)</span>
@@ -1898,7 +1898,7 @@ export function AdminModal({
                   <button
                     type="button"
                     onClick={handleDownloadCsv}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Xuất .csv</span>
@@ -1906,7 +1906,60 @@ export function AdminModal({
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              {/* Mobile Vertical Cards (< md) */}
+              <div className="md:hidden space-y-2.5">
+                {pagedStatsRows.map(({ citizen: c, stats: st }) => {
+                  const statusLabel =
+                    st.totalBooks === 0
+                      ? 'Hoạt động tốt'
+                      : (st.daysSinceLastRead ?? 99) <= 14
+                        ? 'Hoạt động tốt'
+                        : 'Cần nhắc đọc';
+                  const isGood = statusLabel === 'Hoạt động tốt';
+                  return (
+                    <button
+                      key={c.citizenId}
+                      type="button"
+                      onClick={() => onInspectCitizen(c.citizenId)}
+                      className="w-full text-left rounded-xl border border-slate-200 bg-white p-3.5 space-y-2 hover:bg-blue-50/40 active:bg-blue-50 transition-colors cursor-pointer shadow-2xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-xs font-extrabold text-[#1D3E8A]">
+                              #{st.overallRank}
+                            </span>
+                            <span className="font-bold text-sm text-slate-900 truncate">
+                              {c.fullName}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            ID: <strong className="font-mono text-slate-700">{c.citizenId}</strong> · Lớp {c.className} · {c.schoolYear}
+                          </p>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                            isGood ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                          }`}
+                        >
+                          {statusLabel}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 text-xs">
+                        <span className="font-mono font-bold text-[#1D3E8A]">{st.totalBooks} cuốn</span>
+                        <span className="font-mono font-semibold text-slate-700">AI TB: {st.avgQuizScore}%</span>
+                        <span className="text-[11px] font-bold text-[#1D4ED8] inline-flex items-center gap-1">
+                          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                          Xem hộ chiếu
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (>= md) */}
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead className="bg-[#F8FAFC] text-slate-500 border-b border-slate-200 text-[11px] uppercase tracking-wider">
                     <tr>
@@ -2112,14 +2165,14 @@ export function AdminModal({
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Tìm theo họ tên, mã ID, lớp hoặc tên file tải lên..."
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D3E8A]"
+                    className="w-full min-h-[44px] pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D3E8A]"
                   />
                 </div>
                 <select
                   value={classFilter}
                   onChange={(e) => setClassFilter(e.target.value)}
                   aria-label="Lọc theo lớp"
-                  className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D3E8A]"
+                  className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D3E8A]"
                 >
                   <option value="ALL">Tất cả các lớp</option>
                   {uniqueClasses.map((cls) => (
@@ -2135,99 +2188,173 @@ export function AdminModal({
                   Không tìm thấy học sinh nào khớp với file danh sách hoặc bộ lọc hiện tại.
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                  <table className="w-full text-left text-xs sm:text-sm">
-                    <thead className="bg-[#F8FAFC] text-slate-500 border-b border-slate-200 text-[11px] uppercase">
-                      <tr>
-                        <th className="py-3 px-4 font-bold">Học sinh</th>
-                        <th className="py-3 px-3 font-bold">Mã ID</th>
-                        <th className="py-3 px-3 font-bold">Lớp</th>
-                        <th className="py-3 px-3 font-bold">Nguồn file</th>
-                        <th className="py-3 px-3 font-bold text-right">Đã duyệt</th>
-                        <th className="py-3 px-3 font-bold text-right">Điểm AI TB</th>
-                        <th className="py-3 px-4 font-bold text-right">Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {pagedCitizens.map(({ citizen: c, stats: st }) => {
-                        const isConfirming = confirmDeleteId === c.citizenId;
-                        return (
-                          <tr key={c.citizenId} className="hover:bg-slate-50">
-                            <td className="py-3 px-4">
-                              <div className="flex items-center gap-3">
-                                <AvatarStamp
-                                  stamp={c.avatarStamp}
-                                  photoUrl={c.avatarPhoto}
-                                  altName={c.fullName}
-                                  size="sm"
-                                />
-                                <div>
-                                  <p className="font-bold text-slate-900">{c.fullName}</p>
-                                  <p className="text-xs text-slate-500">{c.nickname}</p>
+                <>
+                  {/* Mobile User Cards (< md) */}
+                  <div className="md:hidden space-y-3">
+                    {pagedCitizens.map(({ citizen: c, stats: st }) => {
+                      const isConfirming = confirmDeleteId === c.citizenId;
+                      return (
+                        <article
+                          key={c.citizenId}
+                          className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5 shadow-2xs"
+                        >
+                          <div className="flex items-center gap-3">
+                            <AvatarStamp
+                              stamp={c.avatarStamp}
+                              photoUrl={c.avatarPhoto}
+                              altName={c.fullName}
+                              size="sm"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="font-bold text-sm text-slate-900 truncate">{c.fullName}</p>
+                              <p className="text-xs text-slate-500 truncate">
+                                <span className="font-mono font-semibold text-[#1D3E8A]">{c.citizenId}</span> · Lớp {c.className} · {c.nickname}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1 border-t border-slate-100">
+                            <span>
+                              <strong className="font-mono text-[#1D3E8A]">{st.totalBooks}</strong> đã duyệt
+                              {st.pendingBooks > 0 ? ` (+${st.pendingBooks} chờ)` : ''}
+                            </span>
+                            <span className="font-mono">AI TB: {st.avgQuizScore}%</span>
+                          </div>
+
+                          {c.sourceFileName && (
+                            <p className="text-[11px] text-[#1D3E8A] bg-blue-50 border border-blue-200 rounded-md px-2 py-0.5 truncate">
+                              Nguồn: {c.sourceFileName}
+                            </p>
+                          )}
+
+                          <div className="flex items-center gap-2 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => onInspectCitizen(c.citizenId)}
+                              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-[#1D3E8A]/35 text-[#1D3E8A] text-xs font-bold hover:bg-blue-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Xem hộ chiếu</span>
+                            </button>
+                            {isConfirming ? (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCitizen(c.citizenId)}
+                                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer shrink-0"
+                              >
+                                Xác nhận xóa
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(c.citizenId)}
+                                aria-label={`Xóa hộ chiếu ${c.fullName}`}
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                              >
+                                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Users Table (>= md) */}
+                  <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                    <table className="w-full text-left text-xs sm:text-sm">
+                      <thead className="bg-[#F8FAFC] text-slate-500 border-b border-slate-200 text-[11px] uppercase">
+                        <tr>
+                          <th className="py-3 px-4 font-bold">Học sinh</th>
+                          <th className="py-3 px-3 font-bold">Mã ID</th>
+                          <th className="py-3 px-3 font-bold">Lớp</th>
+                          <th className="py-3 px-3 font-bold">Nguồn file</th>
+                          <th className="py-3 px-3 font-bold text-right">Đã duyệt</th>
+                          <th className="py-3 px-3 font-bold text-right">Điểm AI TB</th>
+                          <th className="py-3 px-4 font-bold text-right">Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {pagedCitizens.map(({ citizen: c, stats: st }) => {
+                          const isConfirming = confirmDeleteId === c.citizenId;
+                          return (
+                            <tr key={c.citizenId} className="hover:bg-slate-50">
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-3">
+                                  <AvatarStamp
+                                    stamp={c.avatarStamp}
+                                    photoUrl={c.avatarPhoto}
+                                    altName={c.fullName}
+                                    size="sm"
+                                  />
+                                  <div>
+                                    <p className="font-bold text-slate-900">{c.fullName}</p>
+                                    <p className="text-xs text-slate-500">{c.nickname}</p>
+                                  </div>
                                 </div>
-                              </div>
-                            </td>
-                            <td className="py-3 px-3 font-mono text-xs font-semibold text-[#1D3E8A]">
-                              {c.citizenId}
-                            </td>
-                            <td className="py-3 px-3 text-slate-700">{c.className}</td>
-                            <td className="py-3 px-3">
-                              {c.sourceFileName ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#1D3E8A] text-[11px] font-semibold max-w-[150px] truncate">
-                                  <FileSpreadsheet className="w-3 h-3 shrink-0" aria-hidden="true" />
-                                  <span className="truncate">{c.sourceFileName}</span>
-                                </span>
-                              ) : (
-                                <span className="text-[11px] text-slate-400 italic">Mặc định / Tự ĐK</span>
-                              )}
-                            </td>
-                            <td className="py-3 px-3 text-right font-mono font-bold text-[#1D3E8A] tabular-nums whitespace-nowrap">
-                              <span>{st.totalBooks}</span>
-                              {st.pendingBooks > 0 && (
-                                <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px]">
-                                  +{st.pendingBooks} chờ
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-3 px-3 text-right font-mono text-slate-700 tabular-nums">
-                              {st.avgQuizScore}%
-                            </td>
-                            <td className="py-3 px-4 text-right">
-                              <div className="inline-flex items-center justify-end gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => onInspectCitizen(c.citizenId)}
-                                  className="px-2.5 py-1.5 rounded-lg border border-[#1D3E8A]/30 text-[#1D3E8A] text-xs font-bold hover:bg-blue-50 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
-                                >
-                                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>Xem hộ chiếu</span>
-                                </button>
-                                {isConfirming ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteCitizen(c.citizenId)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 whitespace-nowrap cursor-pointer"
-                                  >
-                                    Xác nhận xóa
-                                  </button>
+                              </td>
+                              <td className="py-3 px-3 font-mono text-xs font-semibold text-[#1D3E8A]">
+                                {c.citizenId}
+                              </td>
+                              <td className="py-3 px-3 text-slate-700">{c.className}</td>
+                              <td className="py-3 px-3">
+                                {c.sourceFileName ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#1D3E8A] text-[11px] font-semibold max-w-[150px] truncate">
+                                    <FileSpreadsheet className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                    <span className="truncate">{c.sourceFileName}</span>
+                                  </span>
                                 ) : (
+                                  <span className="text-[11px] text-slate-400 italic">Mặc định / Tự ĐK</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono font-bold text-[#1D3E8A] tabular-nums whitespace-nowrap">
+                                <span>{st.totalBooks}</span>
+                                {st.pendingBooks > 0 && (
+                                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px]">
+                                    +{st.pendingBooks} chờ
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono text-slate-700 tabular-nums">
+                                {st.avgQuizScore}%
+                              </td>
+                              <td className="py-3 px-4 text-right">
+                                <div className="inline-flex items-center justify-end gap-2">
                                   <button
                                     type="button"
-                                    onClick={() => setConfirmDeleteId(c.citizenId)}
-                                    aria-label={`Xóa hộ chiếu ${c.fullName}`}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    onClick={() => onInspectCitizen(c.citizenId)}
+                                    className="px-2.5 py-1.5 rounded-lg border border-[#1D3E8A]/30 text-[#1D3E8A] text-xs font-bold hover:bg-blue-50 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
                                   >
-                                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                                    <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>Xem hộ chiếu</span>
                                   </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                                  {isConfirming ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteCitizen(c.citizenId)}
+                                      className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 whitespace-nowrap cursor-pointer"
+                                    >
+                                      Xác nhận xóa
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteId(c.citizenId)}
+                                      aria-label={`Xóa hộ chiếu ${c.fullName}`}
+                                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
 
               {usersTotalPages > 1 && (
@@ -2282,7 +2409,7 @@ export function AdminModal({
                       value={newId}
                       onChange={(e) => setNewId(e.target.value)}
                       placeholder="Mã HS (FHU...)"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs uppercase placeholder:normal-case placeholder:font-sans"
+                      className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-base sm:text-xs uppercase placeholder:normal-case placeholder:font-sans"
                     />
                     <input
                       type="text"
@@ -2290,7 +2417,7 @@ export function AdminModal({
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
                       placeholder="Họ và tên học sinh"
-                      className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="sm:col-span-2 min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                     />
                     <div className="flex gap-2">
                       <input
@@ -2299,11 +2426,11 @@ export function AdminModal({
                         value={newClass}
                         onChange={(e) => setNewClass(e.target.value)}
                         placeholder="Lớp (6A5)"
-                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                       />
                       <button
                         type="submit"
-                        className="px-3.5 py-2 rounded-lg bg-[#1D3E8A] text-white text-xs font-bold hover:bg-[#152F6E] inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="min-h-[44px] px-4 py-2 rounded-lg bg-[#1D3E8A] text-white text-xs font-bold hover:bg-[#152F6E] inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Thêm</span>
@@ -2335,7 +2462,7 @@ export function AdminModal({
                     <button
                       type="button"
                       onClick={() => csvFileRef.current?.click()}
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#1D3E8A] text-white hover:bg-[#152F6E] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-[#1D3E8A] text-white hover:bg-[#152F6E] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Chọn file Excel (.xlsx / .csv)</span>
@@ -2344,7 +2471,7 @@ export function AdminModal({
                       <button
                         type="button"
                         onClick={() => void downloadStudentsTemplateXlsx()}
-                        className="text-[11px] font-bold text-emerald-700 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-[38px] text-[11px] font-bold text-emerald-700 hover:underline inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Download className="w-3 h-3" aria-hidden="true" />
                         <span>Tải file mẫu (.xlsx)</span>
@@ -2352,7 +2479,7 @@ export function AdminModal({
                       <button
                         type="button"
                         onClick={() => openExcelUploader('students')}
-                        className="text-[11px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                        className="min-h-[38px] text-[11px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
                       >
                         Mở bảng xem trước
                       </button>
@@ -2372,7 +2499,7 @@ export function AdminModal({
                     value={rosterSearch}
                     onChange={(e) => setRosterSearch(e.target.value)}
                     placeholder="Tìm nhanh theo mã HS, họ tên hoặc lớp..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D3E8A]"
+                    className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1D3E8A]"
                   />
                 </div>
                 <span className="text-xs text-slate-600">
@@ -2380,7 +2507,33 @@ export function AdminModal({
                 </span>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              {/* Mobile Roster Cards (< md) */}
+              <div className="md:hidden space-y-2">
+                {pagedRoster.map((student) => (
+                  <div
+                    key={student.citizenId}
+                    className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 truncate">{student.fullName}</p>
+                      <p className="text-xs text-slate-500">
+                        <span className="font-mono font-semibold text-[#1D3E8A]">{student.citizenId}</span> · Lớp {student.className}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveRoster(student.citizenId)}
+                      aria-label={`Xóa ${student.fullName} khỏi danh sách`}
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Roster Table (>= md) */}
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead className="bg-[#F8FAFC] text-slate-500 border-b border-slate-200 text-[11px] uppercase">
                     <tr>
@@ -2570,7 +2723,7 @@ export function AdminModal({
                       value={adminUploadShelf}
                       onChange={(e) => setAdminUploadShelf(e.target.value as BookShelfId | '')}
                       aria-label="Chọn danh mục (tủ sách)"
-                      className={`px-3 py-2 rounded-lg border bg-white text-xs font-semibold ${
+                      className={`min-h-[44px] px-3 py-2 rounded-lg border bg-white text-base sm:text-xs font-semibold ${
                         adminUploadShelf
                           ? 'border-emerald-400 text-[#0F244D]'
                           : 'border-amber-400 text-amber-900 bg-amber-50/40'
@@ -2588,21 +2741,21 @@ export function AdminModal({
                       value={adminBookTitle}
                       onChange={(e) => setAdminBookTitle(e.target.value)}
                       placeholder="Tên sách *"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                     />
                     <input
                       type="text"
                       value={adminBookAuthor}
                       onChange={(e) => setAdminBookAuthor(e.target.value)}
                       placeholder="Tác giả"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                     />
                     <input
                       type="text"
                       value={adminBookPublisher}
                       onChange={(e) => setAdminBookPublisher(e.target.value)}
                       placeholder="Nhà xuất bản (VD: Kim Đồng)"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                     />
                   </div>
 
@@ -2612,21 +2765,21 @@ export function AdminModal({
                       value={adminBookGenre}
                       onChange={(e) => setAdminBookGenre(e.target.value)}
                       placeholder="Thể loại (VD: Truyện thiếu nhi, Lịch sử)"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                     />
                     <input
                       type="text"
                       value={adminBookYear}
                       onChange={(e) => setAdminBookYear(e.target.value)}
                       placeholder="Năm xuất bản (VD: 2025)"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                     />
                     <input
                       type="text"
                       value={adminBookPages}
                       onChange={(e) => setAdminBookPages(e.target.value)}
                       placeholder="Số trang (VD: 160)"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                     />
                   </div>
 
@@ -2635,7 +2788,7 @@ export function AdminModal({
                     value={adminBookDesc}
                     onChange={(e) => setAdminBookDesc(e.target.value)}
                     placeholder="Tóm tắt ngắn nội dung cuốn sách để hiển thị cho học sinh..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                   />
 
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -2655,7 +2808,7 @@ export function AdminModal({
                     <button
                       type="button"
                       onClick={() => adminBookFileRef.current?.click()}
-                      className="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>
@@ -2675,7 +2828,7 @@ export function AdminModal({
                     <button
                       type="button"
                       onClick={() => adminBookCoverRef.current?.click()}
-                      className="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {adminBookCover && (
                         <img
@@ -2691,7 +2844,7 @@ export function AdminModal({
                       type="button"
                       disabled={aiCoverSearching}
                       onClick={() => void handleAdminAiFindFormCover()}
-                      className="px-3.5 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-60 text-xs font-bold text-amber-900 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-60 text-xs font-bold text-amber-900 inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {aiCoverSearching ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -2704,7 +2857,7 @@ export function AdminModal({
                     <button
                       type="submit"
                       disabled={adminUploadBusy}
-                      className="px-4 py-2 rounded-lg bg-[#1D3E8A] hover:bg-[#152F6E] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-lg bg-[#1D3E8A] hover:bg-[#152F6E] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
                     >
                       {adminUploadBusy ? 'Đang lưu sách...' : 'Thêm sách lên Book World'}
                     </button>
@@ -2759,7 +2912,7 @@ export function AdminModal({
                               type="button"
                               onClick={() => void handleOpenBookContentEditor(b)}
                               title="Bổ sung nội dung sách hoặc đính kèm tệp PDF/TXT để xây dựng ngân hàng câu hỏi 3 trò chơi"
-                              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                              className={`min-h-[44px] px-2.5 py-1.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
                                 hasContent
                                   ? 'border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800'
                                   : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900'
@@ -2774,7 +2927,7 @@ export function AdminModal({
                                 void handleChangeUploadedBookShelf(b.id, e.target.value as BookShelfId)
                               }
                               aria-label={`Đổi danh mục cho ${b.title}`}
-                              className="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-[#93C5FD] text-[11px] font-bold text-[#1D3E8A] cursor-pointer max-w-[155px]"
+                              className="min-h-[44px] px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-[#93C5FD] text-base sm:text-[11px] font-bold text-[#1D3E8A] cursor-pointer max-w-[165px]"
                             >
                               {BOOK_SHELVES.map((s) => (
                                 <option key={s.id} value={s.id}>
@@ -2787,7 +2940,7 @@ export function AdminModal({
                               disabled={aiRowCoverBookId === b.id}
                               onClick={() => void handleRowAiFindCover(b)}
                               title="AI tự tìm bìa sách từ tên sách và tác giả"
-                              className="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-60 text-amber-900 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-60 text-amber-900 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               {aiRowCoverBookId === b.id ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -2803,7 +2956,7 @@ export function AdminModal({
                                 replaceBookCoverRef.current?.click();
                               }}
                               title="Chọn ảnh bìa mới cho cuốn sách này"
-                              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-[#93C5FD] text-slate-700 hover:text-[#1D3E8A] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-[#93C5FD] text-slate-700 hover:text-[#1D3E8A] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Đổi bìa</span>
@@ -2812,7 +2965,7 @@ export function AdminModal({
                               type="button"
                               onClick={() => handleOpenEditBookModal(b)}
                               title="Chỉnh sửa tên sách, tác giả, thể loại và tóm tắt"
-                              className="px-2.5 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[#1D3E8A] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[#1D3E8A] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Sửa</span>
@@ -2821,7 +2974,7 @@ export function AdminModal({
                               type="button"
                               onClick={() => void handleAdminRemoveUploadedBook(b.id)}
                               aria-label={`Gỡ sách ${b.title}`}
-                              className="p-1.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
                             >
                               <Trash2 className="w-4 h-4" aria-hidden="true" />
                             </button>
@@ -2838,11 +2991,11 @@ export function AdminModal({
                     role="dialog"
                     aria-modal="true"
                     aria-label="Chỉnh sửa thông tin sách"
-                    className="fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+                    className="fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
                   >
                     <form
                       onSubmit={(e) => void handleSaveEditBookDetails(e)}
-                      className="bg-white w-full max-w-xl rounded-2xl border-2 border-[#BFDBFE] shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+                      className="bg-white w-full max-w-xl rounded-2xl border-2 border-[#BFDBFE] shadow-2xl p-4 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -2857,7 +3010,7 @@ export function AdminModal({
                           type="button"
                           onClick={() => setEditBookTarget(null)}
                           aria-label="Đóng cửa sổ sửa sách"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
                         >
                           <X className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -2869,7 +3022,7 @@ export function AdminModal({
                           <select
                             value={editBookShelf}
                             onChange={(e) => setEditBookShelf(e.target.value as BookShelfId)}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold"
+                            className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs font-semibold"
                           >
                             {BOOK_SHELVES.map((s) => (
                               <option key={s.id} value={s.id}>
@@ -2885,7 +3038,7 @@ export function AdminModal({
                             required
                             value={editBookTitle}
                             onChange={(e) => setEditBookTitle(e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                            className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                           />
                         </div>
                         <div>
@@ -2894,7 +3047,7 @@ export function AdminModal({
                             type="text"
                             value={editBookAuthor}
                             onChange={(e) => setEditBookAuthor(e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                            className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                           />
                         </div>
                         <div>
@@ -2903,7 +3056,7 @@ export function AdminModal({
                             type="text"
                             value={editBookPublisher}
                             onChange={(e) => setEditBookPublisher(e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                            className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                           />
                         </div>
                         <div>
@@ -2912,7 +3065,7 @@ export function AdminModal({
                             type="text"
                             value={editBookGenre}
                             onChange={(e) => setEditBookGenre(e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                            className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
@@ -2922,7 +3075,7 @@ export function AdminModal({
                               type="text"
                               value={editBookYear}
                               onChange={(e) => setEditBookYear(e.target.value)}
-                              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                             />
                           </div>
                           <div>
@@ -2931,7 +3084,7 @@ export function AdminModal({
                               type="text"
                               value={editBookPages}
                               onChange={(e) => setEditBookPages(e.target.value)}
-                              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs"
                             />
                           </div>
                         </div>
@@ -2943,7 +3096,7 @@ export function AdminModal({
                           rows={4}
                           value={editBookDesc}
                           onChange={(e) => setEditBookDesc(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white leading-relaxed"
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-base sm:text-xs leading-relaxed"
                         />
                       </div>
 
@@ -2957,14 +3110,14 @@ export function AdminModal({
                         <button
                           type="button"
                           onClick={() => setEditBookTarget(null)}
-                          className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
                         >
                           Hủy
                         </button>
                         <button
                           type="submit"
                           disabled={editBookBusy}
-                          className="px-4 py-2 rounded-xl bg-[#1D3E8A] hover:bg-[#152F6E] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1D3E8A] hover:bg-[#152F6E] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           {editBookBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
                           <span>Lưu thay đổi</span>
@@ -3036,7 +3189,7 @@ export function AdminModal({
                           value={contentEditText}
                           onChange={(e) => setContentEditText(e.target.value)}
                           placeholder="Dán nội dung sách, các chương quan trọng, tình tiết nhân vật, kiến thức cốt lõi hoặc trích đoạn có ghi rõ tên chương/phần/trang để hệ thống trích xuất câu hỏi và dẫn chiếu chính xác..."
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed text-slate-800"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-xs leading-relaxed text-slate-800"
                         />
                       </div>
 
@@ -3062,7 +3215,7 @@ export function AdminModal({
                           type="button"
                           disabled={contentEditBusy}
                           onClick={() => contentEditFileRef.current?.click()}
-                          className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                         >
                           <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Chọn tệp PDF/TXT</span>
@@ -3085,7 +3238,7 @@ export function AdminModal({
                           type="button"
                           disabled={contentEditBusy}
                           onClick={() => setContentEditBook(null)}
-                          className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
                         >
                           Đóng
                         </button>
@@ -3093,7 +3246,7 @@ export function AdminModal({
                           type="button"
                           disabled={contentEditBusy || contentEditLoading}
                           onClick={() => void handleSaveBookContent(false)}
-                          className="px-4 py-2 rounded-lg border border-[#1D3E8A] bg-white hover:bg-blue-50 text-xs font-bold text-[#1D3E8A] disabled:opacity-60 cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 rounded-lg border border-[#1D3E8A] bg-white hover:bg-blue-50 text-xs font-bold text-[#1D3E8A] disabled:opacity-60 cursor-pointer"
                         >
                           Chỉ lưu nội dung
                         </button>
@@ -3101,7 +3254,7 @@ export function AdminModal({
                           type="button"
                           disabled={contentEditBusy || contentEditLoading}
                           onClick={() => void handleSaveBookContent(true)}
-                          className="px-4 py-2 rounded-lg bg-[#1D3E8A] hover:bg-[#152F6E] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 rounded-lg bg-[#1D3E8A] hover:bg-[#152F6E] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
                         >
                           {contentEditBusy ? 'Đang lưu & kiểm định...' : 'Lưu & Kiểm định câu hỏi 3 trò chơi'}
                         </button>
@@ -3114,7 +3267,7 @@ export function AdminModal({
               {/* 3 External School Library Folder Links */}
               <form
                 onSubmit={handleSaveLinks}
-                className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 space-y-4 max-w-2xl"
+                className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 sm:p-5 space-y-4 max-w-2xl"
               >
                 <div className="flex items-center gap-2 text-sm font-bold text-[#0F244D]">
                   <Link2 className="w-4 h-4 text-[#1D3E8A]" aria-hidden="true" />
@@ -3130,7 +3283,7 @@ export function AdminModal({
                     value={litLink}
                     onChange={(e) => setLitLink(e.target.value)}
                     placeholder="https://..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                   />
                 </div>
 
@@ -3143,7 +3296,7 @@ export function AdminModal({
                     value={sciLink}
                     onChange={(e) => setSciLink(e.target.value)}
                     placeholder="https://..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                   />
                 </div>
 
@@ -3156,7 +3309,7 @@ export function AdminModal({
                     value={lifeLink}
                     onChange={(e) => setLifeLink(e.target.value)}
                     placeholder="https://..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                   />
                 </div>
 
@@ -3170,7 +3323,7 @@ export function AdminModal({
                 <div>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-[#1D3E8A] text-white text-xs sm:text-sm font-bold hover:bg-[#152F6E] cursor-pointer"
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1D3E8A] text-white text-xs sm:text-sm font-bold hover:bg-[#152F6E] cursor-pointer"
                   >
                     Lưu link thư viện
                   </button>
@@ -3196,11 +3349,11 @@ export function AdminModal({
                     value={adminEmailInput}
                     onChange={(e) => setAdminEmailInput(e.target.value)}
                     placeholder="Nhập email giáo viên / quản trị viên..."
-                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"
+                    className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#1D3E8A] text-white text-xs sm:text-sm font-bold hover:bg-[#152F6E] whitespace-nowrap cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1D3E8A] text-white text-xs sm:text-sm font-bold hover:bg-[#152F6E] whitespace-nowrap cursor-pointer"
                   >
                     Thêm Admin
                   </button>
@@ -3212,8 +3365,8 @@ export function AdminModal({
                   const isPrimary = index === 0;
                   return (
                     <div key={email} className="px-4 py-3 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 break-all">
                           {email}
                           {isPrimary && (
                             <span className="ml-2 text-xs font-bold text-[#1D3E8A]">
@@ -3232,7 +3385,7 @@ export function AdminModal({
                           type="button"
                           onClick={() => handleRemoveAdminEmail(email)}
                           aria-label={`Thu hồi quyền Admin của ${email}`}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -3261,11 +3414,11 @@ export function AdminModal({
                     value={viewerEmailInput}
                     onChange={(e) => setViewerEmailInput(e.target.value)}
                     placeholder="Nhập email giáo viên chủ nhiệm / phụ huynh đại diện..."
-                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"
+                    className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-base sm:text-sm"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#1D3E8A] text-white text-xs sm:text-sm font-bold hover:bg-[#152F6E] whitespace-nowrap cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1D3E8A] text-white text-xs sm:text-sm font-bold hover:bg-[#152F6E] whitespace-nowrap cursor-pointer"
                   >
                     Thêm Người xem
                   </button>
@@ -3280,8 +3433,8 @@ export function AdminModal({
                 <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
                   {viewerEmails.map((email) => (
                     <div key={email} className="px-4 py-3 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">{email}</p>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 break-all">{email}</p>
                         <p className="text-xs text-slate-500">
                           Quyền xem thống kê và xuất báo cáo (đăng nhập bằng Email)
                         </p>
@@ -3290,7 +3443,7 @@ export function AdminModal({
                         type="button"
                         onClick={() => handleRemoveViewerEmail(email)}
                         aria-label={`Thu hồi quyền Người xem của ${email}`}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>

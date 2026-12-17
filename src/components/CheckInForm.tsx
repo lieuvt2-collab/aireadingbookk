@@ -804,7 +804,7 @@ export function CheckInForm({
             disabled={startingQuiz}
             onClick={() => onChange(star)}
             aria-label={`${label} ${star} sao`}
-            className="p-0.5 min-w-[30px] min-h-[30px] flex items-center justify-center rounded-lg hover:scale-115 transition-transform cursor-pointer"
+            className="p-0.5 min-w-[34px] min-h-[44px] flex items-center justify-center rounded-lg hover:scale-115 transition-transform cursor-pointer"
           >
             <Star
               className={`w-[22px] h-[22px] transition-colors ${
@@ -821,7 +821,7 @@ export function CheckInForm({
   );
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4 pb-16">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4 pb-6">
       {(formError || startError) && (
         <div
           role="alert"
@@ -863,7 +863,7 @@ export function CheckInForm({
               {/* Red-orange map pin on left */}
               <svg
                 viewBox="0 0 46 58"
-                className="w-10 h-12 sm:w-12 sm:h-14 -mr-3 relative z-20 drop-shadow-md shrink-0 -rotate-6"
+                className="w-8 h-10 sm:w-12 sm:h-14 -mr-2 sm:-mr-3 relative z-20 drop-shadow-md shrink-0 -rotate-6"
                 aria-hidden="true"
               >
                 <path
@@ -876,14 +876,14 @@ export function CheckInForm({
               </svg>
 
               {/* Warm orange brush banner behind bold display title */}
-              <div className="relative px-5 sm:px-7 py-1.5 rounded-full bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#F59E0B] shadow-[0_6px_14px_rgba(249,115,22,0.34)] -rotate-[0.6deg]">
-                <h2 className="font-display text-2xl sm:text-[31px] font-extrabold tracking-wide text-white leading-none [text-shadow:_-2px_-2px_0_#0E3382,_2px_-2px_0_#0E3382,_-2px_2px_0_#0E3382,_2px_2px_0_#0E3382,_0_3px_0_#0E3382] whitespace-nowrap">
+              <div className="relative px-4 sm:px-7 py-1.5 rounded-full bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#F59E0B] shadow-[0_6px_14px_rgba(249,115,22,0.34)] -rotate-[0.6deg] max-w-full">
+                <h2 className="font-display text-lg min-[390px]:text-xl sm:text-[31px] font-extrabold tracking-wide text-white leading-none [text-shadow:_-2px_-2px_0_#0E3382,_2px_-2px_0_#0E3382,_-2px_2px_0_#0E3382,_2px_2px_0_#0E3382,_0_3px_0_#0E3382] whitespace-nowrap">
                   CHECK-IN CẢM XÚC
                 </h2>
               </div>
 
               {/* 3 playful orange spark ticks on right */}
-              <svg viewBox="0 0 24 32" className="w-5 h-7 ml-1 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 24 32" className="hidden min-[380px]:block w-5 h-7 ml-1 shrink-0" aria-hidden="true">
                 <line x1="3" y1="9" x2="14" y2="4" stroke="#F97316" strokeWidth="3" strokeLinecap="round" />
                 <line x1="5" y1="17" x2="19" y2="16" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" />
                 <line x1="3" y1="25" x2="15" y2="29" stroke="#F97316" strokeWidth="3" strokeLinecap="round" />
@@ -956,7 +956,7 @@ export function CheckInForm({
                     if (formError) setFormError(null);
                   }}
                   placeholder="............................................................"
-                  className={`flex-1 min-w-0 bg-transparent border-b-2 border-dotted focus:border-[#F97316] focus:border-solid focus:outline-none py-0.5 px-1 text-sm font-bold text-[#0F2C73] placeholder:text-[#93B4E0] ${
+                  className={`flex-1 min-w-0 bg-transparent border-b-2 border-dotted focus:border-[#F97316] focus:border-solid focus:outline-none py-1.5 px-1 text-base sm:text-sm font-bold text-[#0F2C73] placeholder:text-[#93B4E0] ${
                     formError && !title.trim() ? 'border-rose-500 bg-rose-50/60 rounded' : 'border-[#1E40AF]/70'
                   }`}
                 />
@@ -990,14 +990,14 @@ export function CheckInForm({
                     setSpellSuggestion(null);
                   }}
                   placeholder="............................................................"
-                  className="flex-1 min-w-0 bg-transparent border-b-2 border-dotted border-[#1E40AF]/70 focus:border-[#F97316] focus:border-solid focus:outline-none py-0.5 px-1 text-sm font-bold text-[#0F2C73] placeholder:text-[#93B4E0]"
+                  className="flex-1 min-w-0 bg-transparent border-b-2 border-dotted border-[#1E40AF]/70 focus:border-[#F97316] focus:border-solid focus:outline-none py-1.5 px-1 text-base sm:text-sm font-bold text-[#0F2C73] placeholder:text-[#93B4E0]"
                 />
                 <button
                   type="button"
                   disabled={checkingSpell || startingQuiz || !title.trim()}
                   onClick={handleSpellcheck}
                   title="Kiểm tra chính tả tên sách & tác giả bằng AI"
-                  className="no-print px-2 py-0.5 rounded-full border border-[#93C5FD] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-[11px] font-bold disabled:opacity-40 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="no-print px-2.5 py-1 min-h-[40px] rounded-full border border-[#93C5FD] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-[11px] font-bold disabled:opacity-40 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {checkingSpell ? (
                     <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
@@ -1157,8 +1157,10 @@ export function CheckInForm({
                 Ghi lại 1 câu khiến bạn “WOW” hoặc nhớ mãi:
               </p>
 
-              <div className="flex items-end gap-2.5 pt-0.5">
-                <MiniSignpostArt />
+              <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-end gap-2.5 pt-0.5">
+                <div className="hidden sm:block">
+                  <MiniSignpostArt />
+                </div>
 
                 {/* Orange-bordered rounded Quote writing box */}
                 <div className="relative flex-1 min-w-0 rounded-[20px] border-2 border-[#F59E0B] bg-white px-5 py-2 shadow-xs">
@@ -1176,7 +1178,7 @@ export function CheckInForm({
                     value={favoriteQuote}
                     onChange={(e) => setFavoriteQuote(e.target.value)}
                     placeholder="Viết câu trích dẫn tâm đắc của bạn vào đây..."
-                    className="passport-quote-dashed-lines w-full bg-transparent text-[13px] font-semibold italic text-[#0F2C73] placeholder:text-[#9AB5D8] focus:outline-none resize-none"
+                    className="passport-quote-dashed-lines w-full bg-transparent text-base sm:text-[13px] font-semibold italic text-[#0F2C73] placeholder:text-[#9AB5D8] focus:outline-none resize-none"
                   />
                   <span
                     aria-hidden="true"
@@ -1189,7 +1191,7 @@ export function CheckInForm({
                 {/* Circular Royal-Navy CHECK-IN AI READING PASSPORT Stamp */}
                 <div
                   aria-label="Vòng tròn đóng dấu Check-in AI Reading Passport"
-                  className="shrink-0 w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] rounded-full border-[2.5px] border-[#0E3382] bg-white/95 p-1 flex items-center justify-center shadow-xs"
+                  className="self-end min-[420px]:self-auto shrink-0 w-[82px] h-[82px] sm:w-[96px] sm:h-[96px] rounded-full border-[2.5px] border-[#0E3382] bg-white/95 p-1 flex items-center justify-center shadow-xs"
                 >
                   <div className="w-full h-full rounded-full border border-[#1D4ED8] flex flex-col items-center justify-center text-center px-1">
                     <span className="font-display text-[9.5px] font-extrabold text-[#0E3382] tracking-wider leading-none">
@@ -1278,8 +1280,8 @@ export function CheckInForm({
               >
                 Reflection
               </h2>
-              <div className="mt-1.5 px-6 sm:px-8 py-1 rounded-full bg-gradient-to-b from-[#FEF08A] via-[#FACC15] to-[#F59E0B] border border-[#D97706] shadow-[0_4px_12px_rgba(245,158,11,0.34)]">
-                <span className="font-display text-sm sm:text-[17px] font-extrabold text-[#0E3382] whitespace-nowrap">
+              <div className="mt-1.5 px-5 sm:px-8 py-1 rounded-full bg-gradient-to-b from-[#FEF08A] via-[#FACC15] to-[#F59E0B] border border-[#D97706] shadow-[0_4px_12px_rgba(245,158,11,0.34)]">
+                <span className="font-display text-xs sm:text-[17px] font-extrabold text-[#0E3382] whitespace-nowrap">
                   Cảm nhận &amp; suy ngẫm
                 </span>
               </div>
@@ -1363,7 +1365,7 @@ export function CheckInForm({
               value={reflection}
               onChange={(e) => setReflection(e.target.value)}
               placeholder="Viết cảm nhận, bài học và dấu ấn đáng nhớ của bạn sau khi đọc xong cuốn sách..."
-              className="passport-dashed-blue-lines relative z-10 w-full flex-1 min-h-[345px] bg-transparent text-[14px] font-semibold text-[#0F2C73] placeholder:text-[#9AB5D8] placeholder:italic focus:outline-none resize-none"
+              className="passport-dashed-blue-lines relative z-10 w-full flex-1 min-h-[260px] sm:min-h-[345px] bg-transparent text-base sm:text-[14px] font-semibold text-[#0F2C73] placeholder:text-[#9AB5D8] placeholder:italic focus:outline-none resize-none"
             />
 
             {/* Bottom Scenic Mountain + Dashed Journey Pin inside bottom edge */}
@@ -1416,7 +1418,7 @@ export function CheckInForm({
                   setSpellSuggestion(null);
                   setSpellError(null);
                 }}
-                className={`px-3 py-1.5 rounded-full border text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-2 min-h-[44px] rounded-full border text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                   picked
                     ? 'bg-[#0E3382] border-[#0E3382] text-white'
                     : 'bg-[#EFF6FF] border-[#BFDBFE] text-[#0F2C73] hover:bg-[#DBEAFE]'
@@ -1433,7 +1435,7 @@ export function CheckInForm({
             type="button"
             disabled={exportingPng}
             onClick={handleExportPrintPng}
-            className="px-3.5 py-2 min-h-[42px] rounded-full border border-[#7CB4E8] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#0F2C73] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
+            className="flex-1 sm:flex-none justify-center px-3.5 py-2 min-h-[44px] rounded-full border border-[#7CB4E8] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#0F2C73] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
             <span>{exportingPng ? 'Đang xuất ảnh...' : 'Tải file in (PNG 16:9)'}</span>
@@ -1442,7 +1444,7 @@ export function CheckInForm({
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-3.5 py-2 min-h-[42px] rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F2C73] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="px-3.5 py-2 min-h-[44px] rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0F2C73] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-[#F97316]" aria-hidden="true" />
             <span>In sổ</span>
@@ -1451,7 +1453,7 @@ export function CheckInForm({
           <button
             type="submit"
             disabled={startingQuiz}
-            className="px-5 py-2.5 min-h-[44px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 disabled:opacity-60 text-[#2B1700] border-2 border-[#FFFBEB] shadow-[0_6px_18px_rgba(245,158,11,0.38)] font-display text-sm font-extrabold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer transition-transform hover:scale-[1.02]"
+            className="w-full sm:w-auto justify-center px-5 py-2.5 min-h-[48px] rounded-full bg-gradient-to-b from-[#FFE985] via-[#FACC15] to-[#F59E0B] hover:brightness-105 disabled:opacity-60 text-[#2B1700] border-2 border-[#FFFBEB] shadow-[0_6px_18px_rgba(245,158,11,0.38)] font-display text-sm font-extrabold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer transition-transform hover:scale-[1.02]"
           >
             {startingQuiz ? (
               <>

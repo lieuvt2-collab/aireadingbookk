@@ -1409,7 +1409,7 @@ export function MiniGameView({
                       id="minigame-book-select"
                       value={selectedBookKey}
                       onChange={(e) => setSelectedBookKey(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white text-[#0B224C] font-bold text-xs sm:text-sm border-2 border-[#93C5FD] focus:outline-none focus:ring-2 focus:ring-[#FFE57F]"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white text-[#0B224C] font-bold text-base sm:text-sm border-2 border-[#93C5FD] focus:outline-none focus:ring-2 focus:ring-[#FFE57F]"
                     >
                       {checkedInOptions.length > 0 && (
                         <optgroup label="Sách em đã đọc / đã Check-in">
@@ -2524,7 +2524,7 @@ export function MiniGameView({
                             value={openAnswerInput}
                             onChange={(e) => setOpenAnswerInput(e.target.value)}
                             placeholder="Viết quan điểm hoặc cách vận dụng của em dựa trên chi tiết trong sách..."
-                            className="w-full px-4 py-3 rounded-xl bg-white text-[#0B224C] text-sm leading-relaxed border-2 border-emerald-200 focus:outline-none focus:ring-2 focus:ring-[#FFE57F]"
+                            className="w-full px-4 py-3 rounded-xl bg-white text-[#0B224C] text-base sm:text-sm leading-relaxed border-2 border-emerald-200 focus:outline-none focus:ring-2 focus:ring-[#FFE57F]"
                           />
                           {openEvalError && (
                             <p className="text-xs font-semibold text-amber-200">{openEvalError}</p>
@@ -2534,7 +2534,7 @@ export function MiniGameView({
                               type="button"
                               disabled={openEvalBusy}
                               onClick={() => void handleSubmitOpenApplication()}
-                              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FFE57F] to-[#F59E0B] text-[#3B1702] text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 shadow-md"
+                              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FFE57F] to-[#F59E0B] text-[#3B1702] text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 shadow-md"
                             >
                               {openEvalBusy ? (
                                 <>
@@ -2593,7 +2593,7 @@ export function MiniGameView({
                             <button
                               type="button"
                               onClick={handleTriviaNext}
-                              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#34D399] to-[#059669] text-white text-sm font-extrabold whitespace-nowrap cursor-pointer shadow-md"
+                              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#34D399] to-[#059669] text-white text-sm font-extrabold whitespace-nowrap cursor-pointer shadow-md"
                             >
                               {triviaIdx + 1 >= triviaDeck.length || triviaTimeLeft <= 0
                                 ? 'Xem báo cáo Rương Kho Báu'
