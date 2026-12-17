@@ -461,93 +461,119 @@ export async function syncUserProgressToSupabase(
     .then(() => undefined, () => undefined);
 }
 
+export function hydrateUserProgressFromRow(
+  normalizedId: string,
+  matchedRow: Partial<UserReadingDataRow>
+): void {
+  ensureCitizenExistsFromRemoteProgress(
+    normalizedId,
+    matchedRow.full_name,
+    matchedRow.class_name
+  );
+
+  if (matchedRow.reading_history !== undefined || matchedRow.checkins !== undefined) {
+    const merged = mergeHistoryAndCheckins(matchedRow.reading_history, matchedRow.checkins);
+    replaceRemoteCitizenBooks(normalizedId, merged);
+  }
+
+  let favIds: string[] = [];
+  if (Array.isArray(matchedRow.favorite_book_ids)) {
+    favIds = matchedRow.favorite_book_ids.map(String);
+    setFavoriteBookIds(normalizedId, favIds);
+  } else if (Array.isArray(matchedRow.book_list)) {
+    favIds = matchedRow.book_list
+      .filter((item) => item && item.isFavorite && item.id)
+      .map((item) => String(item.id));
+    setFavoriteBookIds(normalizedId, favIds);
+  } else {
+    favIds = getFavoriteBookIds(normalizedId);
+  }
+
+  let normalizedGame = readLocalMiniGameProgress(normalizedId);
+  if (matchedRow.game_progress || typeof matchedRow.minigame_stars === 'number') {
+    normalizedGame = normalizeRemoteGameProgress(
+      matchedRow.game_progress,
+      typeof matchedRow.minigame_stars === 'number' ? matchedRow.minigame_stars : 0
+    );
+    writeLocalMiniGameProgress(normalizedId, normalizedGame);
+  }
+
+  const finalBooks = getBooksForCitizen(normalizedId);
+  const resolvedBadges =
+    matchedRow.badges && typeof matchedRow.badges === 'object'
+      ? (matchedRow.badges as UserBadgesSnapshot)
+      : computeUserBadgesSnapshot(finalBooks);
+
+  memoryBadgesByUser.set(normalizedId, resolvedBadges);
+  saveUserProgressToLocalStorage(normalizedId, {
+    favoriteBookIds: favIds,
+    miniGameProgress: normalizedGame,
+    badges: resolvedBadges,
+  });
+
+  const activeCitizen = getAllCitizens().find(
+    (c) => normalizeCitizenId(c.citizenId) === normalizedId
+  );
+  if (activeCitizen) {
+    saveCitizenSessionCache(activeCitizen, finalBooks);
+  }
+
+  window.dispatchEvent(
+    new CustomEvent('hcds-user-progress-synced', { detail: { userId: normalizedId } })
+  );
+}
+
 /**
  * Load a single user's reading data from Supabase `user_reading_data` (case-insensitive & whitespace-safe) and hydrate memory + localStorage.
- * If the user does not yet have a row on Supabase, seeds their current progress onto `user_reading_data`.
+ * If the user does not yet have a row on Supabase and exists in verified citizens, seeds their current progress onto `user_reading_data`.
  */
 export async function loadUserProgressFromSupabase(userId: string): Promise<boolean> {
   if (!isSupabaseConfigured()) return false;
   const supabase = getSupabaseClient();
   if (!supabase) return false;
 
+  const trimmedRaw = userId.trim();
   const normalizedId = await resolveTargetUserId(userId);
   if (!normalizedId) return false;
 
   try {
-    const escapedPattern = `%${escapeLikePattern(normalizedId)}%`;
     const { data, error } = await supabase
       .from(SUPABASE_USER_READING_DATA_TABLE)
       .select('*')
-      .ilike('user_id', escapedPattern)
-      .limit(25);
+      .ilike('user_id', escapeLikePattern(normalizedId))
+      .limit(10);
 
     if (error) return false;
 
-    const matchedRow = ((data ?? []) as Array<Partial<UserReadingDataRow>>).find(
+    let matchedRow = ((data ?? []) as Array<Partial<UserReadingDataRow>>).find(
       (r) => normalizeCitizenId(String(r.user_id ?? '')) === normalizedId
     );
 
+    if (!matchedRow && trimmedRaw && trimmedRaw.toUpperCase() !== normalizedId) {
+      const { data: rawData, error: rawErr } = await supabase
+        .from(SUPABASE_USER_READING_DATA_TABLE)
+        .select('*')
+        .ilike('user_id', escapeLikePattern(trimmedRaw))
+        .limit(10);
+      if (!rawErr) {
+        matchedRow = ((rawData ?? []) as Array<Partial<UserReadingDataRow>>).find(
+          (r) => normalizeCitizenId(String(r.user_id ?? '')) === normalizedId
+        );
+      }
+    }
+
     if (!matchedRow) {
-      await syncUserProgressToSupabase(normalizedId);
-      return true;
-    }
-
-    ensureCitizenExistsFromRemoteProgress(
-      normalizedId,
-      matchedRow.full_name,
-      matchedRow.class_name
-    );
-
-    if (matchedRow.reading_history !== undefined || matchedRow.checkins !== undefined) {
-      const merged = mergeHistoryAndCheckins(matchedRow.reading_history, matchedRow.checkins);
-      replaceRemoteCitizenBooks(normalizedId, merged);
-    }
-
-    let favIds: string[] = [];
-    if (Array.isArray(matchedRow.favorite_book_ids)) {
-      favIds = matchedRow.favorite_book_ids.map(String);
-      setFavoriteBookIds(normalizedId, favIds);
-    } else if (Array.isArray(matchedRow.book_list)) {
-      favIds = matchedRow.book_list
-        .filter((item) => item && item.isFavorite && item.id)
-        .map((item) => String(item.id));
-      setFavoriteBookIds(normalizedId, favIds);
-    } else {
-      favIds = getFavoriteBookIds(normalizedId);
-    }
-
-    let normalizedGame = readLocalMiniGameProgress(normalizedId);
-    if (matchedRow.game_progress || typeof matchedRow.minigame_stars === 'number') {
-      normalizedGame = normalizeRemoteGameProgress(
-        matchedRow.game_progress,
-        typeof matchedRow.minigame_stars === 'number' ? matchedRow.minigame_stars : 0
+      const hasKnownCitizen = getAllCitizens().some(
+        (c) => normalizeCitizenId(c.citizenId) === normalizedId
       );
-      writeLocalMiniGameProgress(normalizedId, normalizedGame);
+      if (hasKnownCitizen) {
+        await syncUserProgressToSupabase(normalizedId);
+        return true;
+      }
+      return false;
     }
 
-    const finalBooks = getBooksForCitizen(normalizedId);
-    const resolvedBadges =
-      matchedRow.badges && typeof matchedRow.badges === 'object'
-        ? (matchedRow.badges as UserBadgesSnapshot)
-        : computeUserBadgesSnapshot(finalBooks);
-
-    memoryBadgesByUser.set(normalizedId, resolvedBadges);
-    saveUserProgressToLocalStorage(normalizedId, {
-      favoriteBookIds: favIds,
-      miniGameProgress: normalizedGame,
-      badges: resolvedBadges,
-    });
-
-    const activeCitizen = getAllCitizens().find(
-      (c) => normalizeCitizenId(c.citizenId) === normalizedId
-    );
-    if (activeCitizen) {
-      saveCitizenSessionCache(activeCitizen, finalBooks);
-    }
-
-    window.dispatchEvent(
-      new CustomEvent('hcds-user-progress-synced', { detail: { userId: normalizedId } })
-    );
+    hydrateUserProgressFromRow(normalizedId, matchedRow);
     return true;
   } catch {
     return false;

@@ -31,6 +31,7 @@ import {
   inferGenderFromName,
   loginCitizenAsync,
   registerCitizenAsync,
+  rollbackStudentRegistration,
   saveCitizenSessionCache,
   saveSessionCitizenId,
 } from '../data/passportStore';
@@ -208,7 +209,7 @@ export function LoginPassportView({
             className: res.citizen.className,
           });
         } catch (syncErr) {
-          saveSessionCitizenId(null);
+          await rollbackStudentRegistration(res.citizen.citizenId);
           throw syncErr;
         }
         saveSessionCitizenId(res.citizen.citizenId);

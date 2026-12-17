@@ -149,7 +149,7 @@ export default function App() {
       fetchInspirePostsFromSupabase(),
       syncBooksFromServer(),
       savedId ? loadUserProgressFromSupabase(savedId) : Promise.resolve(false),
-    ]).then(() => {
+    ]).then(([, , rosterSync, , , progressLoaded]) => {
       setLibraryLinks(getLibraryLinks());
       if (savedId) {
         const freshBundle = getCitizenBundle(savedId);
@@ -159,6 +159,12 @@ export default function App() {
           setBooks(freshBundle.books);
           saveCitizenSessionCache(freshBundle.citizen, freshBundle.books);
           setScreen((cur) => (cur === 'login' ? 'dashboard' : cur));
+        } else if (rosterSync.syncedFromSupabase && !progressLoaded) {
+          saveSessionCitizenId(null);
+          setCitizen(null);
+          setStats(null);
+          setBooks([]);
+          setScreen('login');
         }
       }
       refreshGlobalAggregates();

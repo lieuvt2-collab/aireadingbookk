@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   AvatarStampId,
   BookApprovalStatus,
@@ -209,411 +210,6 @@ export function normalizeCitizenId(raw: string): string {
   return raw.trim().toUpperCase().replace(/\s+/g, '');
 }
 
-function daysAgoIso(daysAgo: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return d.toISOString();
-}
-
-function buildSeedRoster(): SchoolRosterStudent[] {
-  const sy = getCurrentSchoolYear();
-  return [
-    { citizenId: 'FHU20204', fullName: 'Hoàng Phúc Khang', className: '6A5', schoolYear: sy },
-    { citizenId: 'FSC2026-5A1', fullName: 'Lê Khánh Nhã Thy', className: '5A1', schoolYear: sy },
-    { citizenId: 'FSC2026-4A2', fullName: 'Nguyễn Minh Khôi', className: '4A2', schoolYear: sy },
-    { citizenId: 'FSC2026-6A1', fullName: 'Trần Gia Hân', className: '6A1', schoolYear: sy },
-    { citizenId: 'FSC2026-3A3', fullName: 'Phạm Hoàng Bách', className: '3A3', schoolYear: sy },
-    { citizenId: 'FSC2026-5A2', fullName: 'Vũ Ngọc Bảo Châu', className: '5A2', schoolYear: sy },
-  ];
-}
-
-function buildSeedCitizens(): CitizenProfile[] {
-  const sy = getCurrentSchoolYear();
-  return [
-    {
-      citizenId: 'FHU20204',
-      fullName: 'Hoàng Phúc Khang',
-      className: '6A5',
-      schoolYear: sy,
-      nickname: 'Red',
-      favoriteGenre: 'Truyện tranh',
-      gender: 'male',
-      avatarStamp: 'book',
-      avatarPhoto: BOY_READER_PORTRAIT,
-      createdAt: daysAgoIso(10),
-    },
-    {
-      citizenId: 'FSC2026-5A1',
-      fullName: 'Lê Khánh Nhã Thy',
-      className: '5A1',
-      schoolYear: sy,
-      nickname: 'Chú Lính Chì',
-      favoriteGenre: 'Văn học thiếu nhi, Phiêu lưu',
-      gender: 'female',
-      avatarStamp: 'compass',
-      avatarPhoto: GIRL_READER_PORTRAIT,
-      createdAt: daysAgoIso(65),
-    },
-    {
-      citizenId: 'FSC2026-4A2',
-      fullName: 'Nguyễn Minh Khôi',
-      className: '4A2',
-      schoolYear: sy,
-      nickname: 'Nhà Thám Hiểm Sao',
-      favoriteGenre: 'Khoa học, Thiên văn',
-      gender: 'male',
-      avatarStamp: 'globe',
-      avatarPhoto: BOY_READER_PORTRAIT,
-      createdAt: daysAgoIso(58),
-    },
-    {
-      citizenId: 'FSC2026-6A1',
-      fullName: 'Trần Gia Hân',
-      className: '6A1',
-      schoolYear: sy,
-      nickname: 'Cú Đọc Sách',
-      favoriteGenre: 'Trinh thám, Kỹ năng sống',
-      gender: 'female',
-      avatarStamp: 'owl',
-      avatarPhoto: GIRL_READER_PORTRAIT,
-      createdAt: daysAgoIso(52),
-    },
-    {
-      citizenId: 'FSC2026-3A3',
-      fullName: 'Phạm Hoàng Bách',
-      className: '3A3',
-      schoolYear: sy,
-      nickname: 'Dế Mèn Nhỏ',
-      favoriteGenre: 'Cổ tích, Thiên nhiên',
-      gender: 'male',
-      avatarStamp: 'book',
-      avatarPhoto: BOY_READER_PORTRAIT,
-      createdAt: daysAgoIso(40),
-    },
-    {
-      citizenId: 'FSC2026-5A2',
-      fullName: 'Vũ Ngọc Bảo Châu',
-      className: '5A2',
-      schoolYear: sy,
-      nickname: 'Mọt Sách FSC',
-      favoriteGenre: 'Truyện ngắn, Nghệ thuật',
-      gender: 'female',
-      avatarStamp: 'quill',
-      avatarPhoto: GIRL_READER_PORTRAIT,
-      createdAt: daysAgoIso(34),
-    },
-  ];
-}
-
-function buildSeedBooks(): BookRecord[] {
-  return [
-    {
-      id: 'bk-1',
-      citizenId: 'FSC2026-5A1',
-      title: 'Dế Mèn phiêu lưu ký',
-      author: 'Tô Hoài',
-      moodId: 'amazing',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Đi một ngày đàng, học một sàng khôn — phải biết sửa sai để trưởng thành.',
-      reflection: 'Em rất ấn tượng với hành trình trưởng thành của Dế Mèn từ chú dế kiêu căng trở thành người bạn dũng cảm.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Xuất sắc! Em đã thấu hiểu tinh thần tác phẩm.',
-      aiEncouragement: 'Nhã Thy nắm rất vững bài học trưởng thành và tình bạn của Dế Mèn.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(2),
-    },
-    {
-      id: 'bk-2',
-      citizenId: 'FSC2026-5A1',
-      title: 'Hoàng tử bé',
-      author: 'Antoine de Saint-Exupéry',
-      moodId: 'reflective',
-      moodScore: 4,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Người ta chỉ nhìn thấy rõ bằng trái tim. Điều cốt yếu thì mắt thường không thấy được.',
-      reflection: 'Cuộc trò chuyện giữa Hoàng tử bé và chú Cáo giúp em hiểu thế nào là trân trọng bạn bè.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Cảm nhận sâu sắc và tinh tế!',
-      aiEncouragement: 'Em đã ghi lại đúng câu trích dẫn biểu tượng nhất của cuốn sách.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(6),
-    },
-    {
-      id: 'bk-3',
-      citizenId: 'FSC2026-5A1',
-      title: 'Chuyện con mèo dạy hải âu bay',
-      author: 'Luis Sepúlveda',
-      moodId: 'loved',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Chỉ có kẻ nào dám bay thì mới có thể bay được.',
-      reflection: 'Chú mèo Zorba giữ trọn ba lời hứa rất cảm động, dạy em sự trách nhiệm và lòng yêu thương.',
-      quizScorePercent: 75,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Hoàn thành xuất sắc thử thách!',
-      aiEncouragement: 'Em hiểu rõ ý nghĩa ba lời hứa của Zorba và bài học vượt qua nỗi sợ.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(11),
-    },
-    {
-      id: 'bk-4',
-      citizenId: 'FSC2026-5A1',
-      title: 'Totto-chan bên cửa sổ',
-      author: 'Kuroyanagi Tetsuko',
-      moodId: 'amazing',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Em là một cô bé ngoan!',
-      reflection: 'Ngôi trường toa tàu Tomoe thật kỳ diệu vì thầy hiệu trưởng luôn lắng nghe mọi học sinh.',
-      quizScorePercent: 100,
-      keywordSolved: false,
-      aiFeedbackTitle: 'Rất tuyệt vời!',
-      aiEncouragement: 'Em đã cảm nhận được tình yêu thương trong phương pháp giáo dục ở trường Tomoe.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(18),
-    },
-    {
-      id: 'bk-5',
-      citizenId: 'FSC2026-5A1',
-      title: 'Cho tôi xin một vé đi tuổi thơ',
-      author: 'Nguyễn Nhật Ánh',
-      moodId: 'loved',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 4,
-      valueRating: 5,
-      favoriteQuote: 'Tuổi thơ là thế giới kỳ diệu nơi mọi trò chơi đều có phép màu.',
-      reflection: 'Những trò chơi tinh nghịch của cu Mùi khiến em cười mãi và thêm quý quãng thời gian đi học.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Chinh phục Chặng 1 thành công!',
-      aiEncouragement: 'Em đã mở khóa Chặng 2 với điểm đọc hiểu tuyệt đối.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(36),
-    },
-    {
-      id: 'bk-6',
-      citizenId: 'FSC2026-5A1',
-      title: 'Đất rừng phương Nam',
-      author: 'Đoàn Giỏi',
-      moodId: 'interesting',
-      moodScore: 4,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Rừng U Minh hiện lên bao la, kỳ bí và đầy tình người.',
-      reflection: 'Em học thêm nhiều điều về thiên nhiên Nam Bộ và lòng dũng cảm của cậu bé An.',
-      quizScorePercent: 85,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Vững vàng ở Chặng 2!',
-      aiEncouragement: 'Em ghi nhớ tốt khung cảnh thiên nhiên và các nhân vật tiêu biểu.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(44),
-    },
-    {
-      id: 'bk-7',
-      citizenId: 'FSC2026-4A2',
-      title: 'Vũ trụ trong vỏ hạt dẻ',
-      author: 'Stephen Hawking',
-      moodId: 'interesting',
-      moodScore: 4,
-      contentRating: 5,
-      engagingRating: 4,
-      valueRating: 5,
-      favoriteQuote: 'Hãy luôn ngước nhìn lên những vì sao thay vì cúi xuống đôi chân mình.',
-      reflection: 'Cuốn sách giúp em tò mò hơn về hố đen, thời gian và cách các nhà khoa học đặt câu hỏi.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Tư duy khoa học tuyệt vời!',
-      aiEncouragement: 'Minh Khôi trả lời rất chính xác các khái niệm thiên văn cơ bản.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(3),
-    },
-    {
-      id: 'bk-8',
-      citizenId: 'FSC2026-4A2',
-      title: 'Dế Mèn phiêu lưu ký',
-      author: 'Tô Hoài',
-      moodId: 'loved',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Thế giới loài vật thật sinh động và nhiều bài học sâu sắc.',
-      reflection: 'Em thích nhất đoạn Dế Mèn và Dế Trũi kết nghĩa anh em cùng nhau chu du.',
-      quizScorePercent: 75,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Hoàn thành xuất sắc!',
-      aiEncouragement: 'Em đã ghi nhớ các tình tiết nổi bật trong chuyến phiêu lưu.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(8),
-    },
-    {
-      id: 'bk-9',
-      citizenId: 'FSC2026-4A2',
-      title: '10 vạn câu hỏi vì sao — Vũ trụ & Trái Đất',
-      author: 'Nhiều tác giả',
-      moodId: 'amazing',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 4,
-      favoriteQuote: 'Mỗi câu hỏi vì sao là một cánh cửa mở ra khoa học.',
-      reflection: 'Em giải đáp được vì sao bầu trời màu xanh và vì sao mặt trăng thay đổi hình dạng.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Khám phá ấn tượng!',
-      aiEncouragement: 'Em có nền tảng kiến thức tự nhiên rất tốt.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(14),
-    },
-    {
-      id: 'bk-10',
-      citizenId: 'FSC2026-4A2',
-      title: 'Hai vạn dặm dưới đáy biển',
-      author: 'Jules Verne',
-      moodId: 'amazing',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Đại dương ẩn chứa vô vàn kỳ quan đang chờ con người khám phá.',
-      reflection: 'Con tàu Nautilus của thuyền trưởng Nemo khiến em mê mẩn từ chương đầu tiên.',
-      quizScorePercent: 75,
-      keywordSolved: false,
-      aiFeedbackTitle: 'Độc giả khám phá xuất sắc!',
-      aiEncouragement: 'Chuyến hải hành cùng tàu Nautilus đã được ghi dấu vào Hộ chiếu.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(39),
-    },
-    {
-      id: 'bk-11',
-      citizenId: 'FSC2026-5A1',
-      title: 'Hoàng tử bé (Bản minh họa đặc biệt)',
-      author: 'Antoine de Saint-Exupéry',
-      moodId: 'reflective',
-      moodScore: 4,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Bạn mãi mãi có trách nhiệm với những gì bạn đã cảm hóa.',
-      reflection: 'Mỗi hành tinh nhỏ là một bài học về cách người lớn đôi khi quên mất điều thực sự quan trọng.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Cảm nhận sâu sắc!',
-      aiEncouragement: 'Nhã Thy nắm bắt rất rõ thông điệp nhân văn của câu chuyện.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(4),
-    },
-    {
-      id: 'bk-12',
-      citizenId: 'FSC2026-5A1',
-      title: 'Không gia đình',
-      author: 'Hector Malot',
-      moodId: 'reflective',
-      moodScore: 4,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Nghị lực và lòng nhân ái sẽ soi đường qua mọi gian khó.',
-      reflection: 'Cậu bé Rémi và cụ Vitalis dạy em biết kiên cường và yêu thương động vật.',
-      quizScorePercent: 75,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Vượt qua thử thách!',
-      aiEncouragement: 'Em hiểu sâu sắc tình thầy trò giữa cụ Vitalis và Rémi.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(12),
-    },
-    {
-      id: 'bk-13',
-      citizenId: 'FSC2026-4A2',
-      title: 'Chuyện con mèo dạy hải âu bay',
-      author: 'Luis Sepúlveda',
-      moodId: 'loved',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Thật dễ để yêu thương một kẻ giống mình, nhưng yêu thương một kẻ khác mình thật khó.',
-      reflection: 'Tình thương vượt qua mọi sự khác biệt giữa mèo và hải âu rất đáng trân quý.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Tuyệt vời!',
-      aiEncouragement: 'Em đã trả lời chính xác 100% các câu hỏi.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(29),
-    },
-    {
-      id: 'bk-14',
-      citizenId: 'FSC2026-4A2',
-      title: 'Sự tích quả dưa hấu',
-      author: 'Truyện cổ tích Việt Nam',
-      moodId: 'interesting',
-      moodScore: 4,
-      contentRating: 5,
-      engagingRating: 4,
-      valueRating: 5,
-      favoriteQuote: 'Của biếu là của lo, của cho là của nợ — lao động tự lực mới là bền vững.',
-      reflection: 'Mai An Tiêm rất chăm chỉ và không nản chí dù ở ngoài đảo hoang.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Rất đáng khen!',
-      aiEncouragement: 'Minh Khôi nhớ rõ ý nghĩa về tinh thần tự lập của Mai An Tiêm.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(5),
-    },
-    {
-      id: 'bk-15',
-      citizenId: 'FSC2026-5A1',
-      title: 'Tôi thấy hoa vàng trên cỏ xanh',
-      author: 'Nguyễn Nhật Ánh',
-      moodId: 'loved',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Tuổi thơ đẹp nhất là khi ta biết yêu thương và chia sẻ cùng người thân.',
-      reflection: 'Những trang viết trong trẻo về tình anh em giữa Thiều và Tường khiến em rất xúc động.',
-      quizScorePercent: 90,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Đạt dấu xác nhận!',
-      aiEncouragement: 'Em đọc rất chăm chú và nhớ rõ các nhân vật.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(15),
-    },
-    {
-      id: 'bk-16',
-      citizenId: 'FSC2026-4A2',
-      title: 'Totto-chan bên cửa sổ',
-      author: 'Kuroyanagi Tetsuko',
-      moodId: 'amazing',
-      moodScore: 5,
-      contentRating: 5,
-      engagingRating: 5,
-      valueRating: 5,
-      favoriteQuote: 'Mỗi đứa trẻ đều có một tài năng riêng đáng được lắng nghe.',
-      reflection: 'Em ước gì lớp học của mình cũng có một buổi dã ngoại cùng những câu chuyện thật hay.',
-      quizScorePercent: 100,
-      keywordSolved: true,
-      aiFeedbackTitle: 'Đọc hiểu tuyệt vời!',
-      aiEncouragement: 'Minh Khôi có cảm nhận rất trong trẻo và giàu cảm xúc.',
-      aiStampTitle: 'ĐÃ XÁC NHẬN ĐỌC HIỂU',
-      completedAt: daysAgoIso(7),
-    },
-  ];
-}
-
 const DEFAULT_LIBRARY_LINKS: LibraryLinks = {
   literature: 'https://thuvien.vn/van-hoc-thieu-nhi',
   science: 'https://thuvien.vn/khoa-hoc-kham-pha',
@@ -815,14 +411,14 @@ export function isBookRejected(book: BookRecord): boolean {
 
 export function getAllCitizens(): CitizenProfile[] {
   if (memoryCitizensStore === null) {
-    memoryCitizensStore = isSupabaseConfigured() ? [] : buildSeedCitizens();
+    memoryCitizensStore = [];
   }
   return [...memoryCitizensStore];
 }
 
 export function getAllBooks(): BookRecord[] {
   if (memoryBooksStore === null) {
-    memoryBooksStore = isSupabaseConfigured() ? [] : buildSeedBooks();
+    memoryBooksStore = [];
   }
   return [...memoryBooksStore];
 }
@@ -853,7 +449,7 @@ export function replaceRemoteCitizenBooks(citizenId: string, remoteBooks: BookRe
 
 export function getSchoolRoster(): SchoolRosterStudent[] {
   if (memoryRosterStore === null) {
-    memoryRosterStore = isSupabaseConfigured() ? [] : buildSeedRoster();
+    memoryRosterStore = [];
   }
   return [...memoryRosterStore];
 }
@@ -1273,95 +869,104 @@ function normalizeClassNameForMatch(value: string): string {
     .toUpperCase();
 }
 
-export function loginCitizen(
-  fullName: string,
-  citizenId: string,
-  className?: string
-): {
-  citizen: CitizenProfile;
-  stats: CitizenStats;
-  books: BookRecord[];
-} {
-  const normalized = normalizeCitizenId(citizenId);
-  const cleanedName = fullName.trim().toLowerCase().replace(/\s+/g, ' ');
-  const cleanedClass = (className ?? '').trim();
-  if (!normalized || !cleanedName || !cleanedClass) {
-    throw new Error('Vui lòng nhập đầy đủ Họ và tên, Mã ID học sinh và Lớp học.');
-  }
-  const normalizedInputClass = normalizeClassNameForMatch(cleanedClass);
-  let bundle = getCitizenBundle(normalized);
-
-  // If student exists in the uploaded school roster but hasn't activated a local passport yet, auto-activate!
-  if (!bundle) {
-    const rosterMatch = getSchoolRoster().find(
-      (s) => normalizeCitizenId(s.citizenId) === normalized
-    );
-    if (rosterMatch) {
-      if (rosterMatch.fullName.trim().toLowerCase().replace(/\s+/g, ' ') !== cleanedName) {
-        throw new Error(
-          `Họ và tên chưa khớp với mã ID "${normalized}". Vui lòng kiểm tra lại chính tả có dấu.`
-        );
-      }
-      const rosterClassNorm = normalizeClassNameForMatch(rosterMatch.className || '');
-      if (rosterClassNorm && rosterClassNorm !== 'FSC' && rosterClassNorm !== normalizedInputClass) {
-        throw new Error(
-          `Lớp "${cleanedClass}" chưa khớp với hồ sơ mã ID "${normalized}". Vui lòng kiểm tra lại lớp học.`
-        );
-      }
-      const resolvedGender = rosterMatch.gender ?? inferGenderFromName(rosterMatch.fullName);
-      const firstToken = rosterMatch.fullName.split(/\s+/).filter(Boolean).pop() || 'Reader';
-      const created: CitizenProfile = {
-        citizenId: normalized,
-        fullName: rosterMatch.fullName,
-        className:
-          rosterClassNorm && rosterClassNorm !== 'FSC' ? rosterMatch.className : cleanedClass,
-        schoolYear: rosterMatch.schoolYear || getCurrentSchoolYear(),
-        nickname: rosterMatch.nickname || `Reader ${firstToken}`,
-        favoriteGenre: rosterMatch.favoriteGenre || 'Văn học thiếu nhi, Khám phá',
-        gender: resolvedGender,
-        avatarStamp: 'book',
-        avatarPhoto: getDefaultPortraitForGender(resolvedGender),
-        createdAt: new Date().toISOString(),
-        sourceBatchId: rosterMatch.sourceBatchId,
-        sourceFileName: rosterMatch.sourceFileName,
-      };
-      memoryCitizensStore = [created, ...getAllCitizens()];
-      bundle = getCitizenBundle(normalized);
-      void syncSingleStudentRowToSupabase(normalized);
-    }
-  }
-
-  if (!bundle) {
-    throw new Error(
-      `Không tìm thấy Hộ chiếu mang mã "${normalized}". Nếu bạn chưa có Hộ chiếu, hãy chọn mục "Đăng ký mới".`
-    );
-  }
-  if (bundle.citizen.fullName.trim().toLowerCase().replace(/\s+/g, ' ') !== cleanedName) {
-    throw new Error(
-      `Họ và tên chưa khớp với mã ID "${normalized}". Vui lòng kiểm tra lại chính tả có dấu.`
-    );
-  }
-  const existingClassNorm = normalizeClassNameForMatch(bundle.citizen.className || '');
-  if (existingClassNorm && existingClassNorm !== 'FSC') {
-    if (existingClassNorm !== normalizedInputClass) {
-      throw new Error(
-        `Lớp "${cleanedClass}" chưa khớp với hồ sơ mã ID "${normalized}". Vui lòng kiểm tra lại lớp học.`
-      );
-    }
-  } else {
-    // Save student's class if profile had no specific class yet
-    memoryCitizensStore = getAllCitizens().map((c) =>
-      normalizeCitizenId(c.citizenId) === normalized ? { ...c, className: cleanedClass } : c
-    );
-    bundle = getCitizenBundle(normalized) ?? bundle;
-    void syncSingleStudentRowToSupabase(normalized);
-  }
-  saveSessionCitizenId(normalized);
-  return bundle;
+function normalizeFullNameForMatch(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 function escapeLikePattern(value: string): string {
   return value.replace(/[%_\\]/g, '\\$&');
+}
+
+async function findStudentRowOnSupabase(
+  supabase: SupabaseClient,
+  rawCitizenId: string
+): Promise<SupabaseStudentRow | null> {
+  const trimmedRaw = rawCitizenId.trim();
+  const normalized = normalizeCitizenId(rawCitizenId);
+  if (!normalized) return null;
+
+  const { data, error } = await supabase
+    .from(SUPABASE_STUDENTS_TABLE)
+    .select('*')
+    .ilike('citizen_id', escapeLikePattern(normalized))
+    .limit(10);
+
+  if (error) {
+    throw new Error(
+      formatSupabaseError(error, 'Không thể kiểm tra Mã ID học sinh trên Supabase')
+    );
+  }
+
+  let match =
+    ((data ?? []) as SupabaseStudentRow[]).find(
+      (r) => normalizeCitizenId(String(r.citizen_id ?? '')) === normalized
+    ) ?? null;
+
+  if (!match && trimmedRaw && trimmedRaw.toUpperCase() !== normalized) {
+    const { data: rawData, error: rawErr } = await supabase
+      .from(SUPABASE_STUDENTS_TABLE)
+      .select('*')
+      .ilike('citizen_id', escapeLikePattern(trimmedRaw))
+      .limit(10);
+    if (rawErr) {
+      throw new Error(
+        formatSupabaseError(rawErr, 'Không thể kiểm tra Mã ID học sinh trên Supabase')
+      );
+    }
+    match =
+      ((rawData ?? []) as SupabaseStudentRow[]).find(
+        (r) => normalizeCitizenId(String(r.citizen_id ?? '')) === normalized
+      ) ?? null;
+  }
+
+  return match;
+}
+
+async function findProgressRowOnSupabase(
+  supabase: SupabaseClient,
+  rawCitizenId: string
+): Promise<Record<string, unknown> | null> {
+  const trimmedRaw = rawCitizenId.trim();
+  const normalized = normalizeCitizenId(rawCitizenId);
+  if (!normalized) return null;
+
+  const { data, error } = await supabase
+    .from(SUPABASE_USER_READING_DATA_TABLE)
+    .select('*')
+    .ilike('user_id', escapeLikePattern(normalized))
+    .limit(10);
+
+  if (error) {
+    const code = String((error as { code?: string }).code ?? '');
+    if (code === '42P01' || code === 'PGRST205') return null;
+    throw new Error(
+      formatSupabaseError(error, 'Không thể kiểm tra tiến độ đọc sách từ Supabase')
+    );
+  }
+
+  let match =
+    ((data ?? []) as Array<Record<string, unknown>>).find(
+      (r) => normalizeCitizenId(String(r.user_id ?? '')) === normalized
+    ) ?? null;
+
+  if (!match && trimmedRaw && trimmedRaw.toUpperCase() !== normalized) {
+    const { data: rawData, error: rawErr } = await supabase
+      .from(SUPABASE_USER_READING_DATA_TABLE)
+      .select('*')
+      .ilike('user_id', escapeLikePattern(trimmedRaw))
+      .limit(10);
+    if (rawErr) {
+      throw new Error(
+        formatSupabaseError(rawErr, 'Không thể kiểm tra tiến độ đọc sách từ Supabase')
+      );
+    }
+    match =
+      ((rawData ?? []) as Array<Record<string, unknown>>).find(
+        (r) => normalizeCitizenId(String(r.user_id ?? '')) === normalized
+      ) ?? null;
+  }
+
+  return match;
 }
 
 export async function loginCitizenAsync(
@@ -1374,219 +979,167 @@ export async function loginCitizenAsync(
   books: BookRecord[];
 }> {
   const normalized = normalizeCitizenId(citizenId);
-  const cleanedName = fullName.trim().toLowerCase().replace(/\s+/g, ' ');
+  const cleanedName = normalizeFullNameForMatch(fullName);
   const cleanedClass = (className ?? '').trim();
 
   if (!normalized || !cleanedName || !cleanedClass) {
     throw new Error('Vui lòng nhập đầy đủ Họ và tên, Mã ID học sinh và Lớp học.');
   }
 
-  if (isSupabaseConfigured()) {
-    const supabase = requireSupabaseClient();
-    const escapedPattern = `%${escapeLikePattern(normalized)}%`;
+  const supabase = requireSupabaseClient();
 
-    const [studentsRes, progressRes] = await Promise.all([
-      supabase
-        .from(SUPABASE_STUDENTS_TABLE)
-        .select('*')
-        .ilike('citizen_id', escapedPattern)
-        .limit(25),
-      supabase
-        .from(SUPABASE_USER_READING_DATA_TABLE)
-        .select('user_id, full_name, class_name, reading_history, checkins')
-        .ilike('user_id', escapedPattern)
-        .limit(25),
-    ]);
+  const [matchedStudent, matchedProgress] = await Promise.all([
+    findStudentRowOnSupabase(supabase, citizenId),
+    findProgressRowOnSupabase(supabase, citizenId),
+  ]);
 
-    if (studentsRes.error) {
-      throw new Error(
-        formatSupabaseError(studentsRes.error, 'Không thể kiểm tra Mã ID học sinh trên Supabase')
-      );
-    }
-    if (progressRes.error) {
-      // Non-fatal only if table doesn't exist yet while students succeeded, otherwise surface error
-      const code = String((progressRes.error as { code?: string }).code ?? '');
-      if (code !== '42P01' && code !== 'PGRST205') {
-        throw new Error(
-          formatSupabaseError(
-            progressRes.error,
-            'Không thể kiểm tra tiến độ đọc sách từ Supabase'
-          )
-        );
-      }
-    }
-
-    const studentRows = (studentsRes.data ?? []) as SupabaseStudentRow[];
-    const matchedStudent = studentRows.find(
-      (r) => normalizeCitizenId(String(r.citizen_id ?? '')) === normalized
+  if (!matchedStudent && !matchedProgress) {
+    throw new Error(
+      `Không tìm thấy Hộ chiếu mang mã "${normalized}" trên Supabase. Nếu bạn chưa có Hộ chiếu, hãy chọn mục "Đăng ký mới".`
     );
-
-    const progressRows = (progressRes.data ?? []) as Array<{
-      user_id?: string;
-      full_name?: string;
-      class_name?: string;
-      reading_history?: unknown;
-      checkins?: unknown;
-    }>;
-    const matchedProgress = progressRows.find(
-      (r) => normalizeCitizenId(String(r.user_id ?? '')) === normalized
-    );
-
-    if (!matchedStudent && !matchedProgress) {
-      throw new Error(
-        `Không tìm thấy Hộ chiếu mang mã "${normalized}". Nếu bạn chưa có Hộ chiếu, hãy chọn mục "Đăng ký mới".`
-      );
-    }
-
-    if (matchedStudent) {
-      const citizenObj = rowToCitizenProfile(matchedStudent);
-      const rosterObj = rowToRosterStudent(matchedStudent);
-      ensureCitizenInMemory(citizenObj);
-      if (matchedStudent.in_roster) {
-        const others = getSchoolRoster().filter(
-          (r) => normalizeCitizenId(r.citizenId) !== normalized
-        );
-        memoryRosterStore = [rosterObj, ...others];
-      }
-    } else if (matchedProgress) {
-      const remoteName = String(matchedProgress.full_name ?? '').trim() || fullName.trim();
-      const remoteClass = String(matchedProgress.class_name ?? '').trim() || cleanedClass;
-      const resolvedGender = inferGenderFromName(remoteName);
-      const firstToken = remoteName.split(/\s+/).filter(Boolean).pop() || 'Reader';
-      const restoredCitizen: CitizenProfile = {
-        citizenId: normalized,
-        fullName: remoteName,
-        className: remoteClass,
-        schoolYear: getCurrentSchoolYear(),
-        nickname: `Reader ${firstToken}`,
-        favoriteGenre: 'Văn học thiếu nhi, Khám phá',
-        gender: resolvedGender,
-        avatarStamp: 'book',
-        avatarPhoto: getDefaultPortraitForGender(resolvedGender),
-        createdAt: new Date().toISOString(),
-      };
-      ensureCitizenInMemory(restoredCitizen);
-    }
-
-    // Hydrate reading history / checkins fetched from Supabase before validating/returning
-    if (matchedProgress) {
-      const byId = new Map<string, BookRecord>();
-      const ingest = (rawList: unknown) => {
-        const arr =
-          typeof rawList === 'string'
-            ? (() => {
-                try {
-                  return JSON.parse(rawList);
-                } catch {
-                  return [];
-                }
-              })()
-            : rawList;
-        if (!Array.isArray(arr)) return;
-        for (const item of arr) {
-          if (!item || typeof item !== 'object') continue;
-          const rec = item as BookRecord;
-          if (typeof rec.id === 'string' && typeof rec.title === 'string') {
-            byId.set(rec.id, rec);
-          }
-        }
-      };
-      ingest(matchedProgress.checkins);
-      ingest(matchedProgress.reading_history);
-      replaceRemoteCitizenBooks(normalized, Array.from(byId.values()));
-    }
-
-    const bundle = loginCitizen(fullName, normalized, cleanedClass);
-
-    // Ensure student row is marked activated & updated in Supabase if needed
-    const needsActivationUpdate =
-      !matchedStudent ||
-      !matchedStudent.passport_activated ||
-      normalizeClassNameForMatch(matchedStudent.class_name || '') === '' ||
-      normalizeClassNameForMatch(matchedStudent.class_name || '') === 'FSC';
-    if (needsActivationUpdate) {
-      const rosterMatch = getSchoolRoster().find(
-        (r) => normalizeCitizenId(r.citizenId) === normalized
-      );
-      await upsertSingleStudentRowStrict(toSupabaseStudentRow(bundle.citizen, rosterMatch));
-    }
-
-    saveCitizenSessionCache(bundle.citizen, bundle.books);
-    return bundle;
   }
 
-  const bundle = loginCitizen(fullName, citizenId, className);
-  saveCitizenSessionCache(bundle.citizen, bundle.books);
-  return bundle;
+  const remoteFullName = String(
+    matchedStudent?.full_name ?? matchedProgress?.full_name ?? ''
+  ).trim();
+  const remoteClassName = String(
+    matchedStudent?.class_name ?? matchedProgress?.class_name ?? ''
+  ).trim();
+
+  if (!remoteFullName) {
+    throw new Error(
+      `Hồ sơ Mã ID "${normalized}" trên Supabase thiếu thông tin Họ và tên. Vui lòng kiểm tra lại hoặc liên hệ Quản trị viên.`
+    );
+  }
+
+  if (normalizeFullNameForMatch(remoteFullName) !== cleanedName) {
+    throw new Error(
+      `Họ và tên chưa khớp với Mã ID "${normalized}" trên Supabase. Vui lòng kiểm tra lại chính tả có dấu.`
+    );
+  }
+
+  const remoteClassNorm = normalizeClassNameForMatch(remoteClassName);
+  const inputClassNorm = normalizeClassNameForMatch(cleanedClass);
+  if (remoteClassNorm && remoteClassNorm !== 'FSC' && remoteClassNorm !== inputClassNorm) {
+    throw new Error(
+      `Lớp "${cleanedClass}" chưa khớp với hồ sơ Mã ID "${normalized}" trên Supabase. Vui lòng kiểm tra lại lớp học.`
+    );
+  }
+
+  let citizenProfile: CitizenProfile;
+  let rosterObj: SchoolRosterStudent | undefined;
+
+  if (matchedStudent) {
+    citizenProfile = rowToCitizenProfile(matchedStudent);
+    if (!remoteClassNorm || remoteClassNorm === 'FSC') {
+      citizenProfile = { ...citizenProfile, className: cleanedClass };
+    }
+    rosterObj = matchedStudent.in_roster ? rowToRosterStudent(matchedStudent) : undefined;
+    if (rosterObj && (!remoteClassNorm || remoteClassNorm === 'FSC')) {
+      rosterObj = { ...rosterObj, className: cleanedClass };
+    }
+  } else {
+    const resolvedGender = inferGenderFromName(remoteFullName);
+    const firstToken = remoteFullName.split(/\s+/).filter(Boolean).pop() || 'Reader';
+    citizenProfile = {
+      citizenId: normalized,
+      fullName: remoteFullName,
+      className: remoteClassNorm && remoteClassNorm !== 'FSC' ? remoteClassName : cleanedClass,
+      schoolYear: getCurrentSchoolYear(),
+      nickname: `Reader ${firstToken}`,
+      favoriteGenre: 'Văn học thiếu nhi, Khám phá',
+      gender: resolvedGender,
+      avatarStamp: 'book',
+      avatarPhoto: getDefaultPortraitForGender(resolvedGender),
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  // Ensure student row is marked activated & class updated in Supabase if needed
+  const needsActivationUpdate =
+    !matchedStudent ||
+    !matchedStudent.passport_activated ||
+    !remoteClassNorm ||
+    remoteClassNorm === 'FSC';
+
+  if (needsActivationUpdate) {
+    const rowToSave = toSupabaseStudentRow(citizenProfile, rosterObj);
+    if (matchedStudent?.citizen_id) {
+      rowToSave.citizen_id = matchedStudent.citizen_id;
+    }
+    const savedRow = await upsertSingleStudentRowStrict(rowToSave);
+    citizenProfile = rowToCitizenProfile(savedRow);
+  }
+
+  ensureCitizenInMemory(citizenProfile);
+  if (rosterObj) {
+    const others = getSchoolRoster().filter(
+      (r) => normalizeCitizenId(r.citizenId) !== normalized
+    );
+    memoryRosterStore = [rosterObj, ...others];
+  }
+
+  // Hydrate reading history / checkins fetched directly from Supabase
+  if (matchedProgress) {
+    const byId = new Map<string, BookRecord>();
+    const ingest = (rawList: unknown) => {
+      const arr =
+        typeof rawList === 'string'
+          ? (() => {
+              try {
+                return JSON.parse(rawList);
+              } catch {
+                return [];
+              }
+            })()
+          : rawList;
+      if (!Array.isArray(arr)) return;
+      for (const item of arr) {
+        if (!item || typeof item !== 'object') continue;
+        const rec = item as BookRecord;
+        if (typeof rec.id === 'string' && typeof rec.title === 'string') {
+          byId.set(rec.id, rec);
+        }
+      }
+    };
+    ingest(matchedProgress.checkins);
+    ingest(matchedProgress.reading_history);
+    replaceRemoteCitizenBooks(normalized, Array.from(byId.values()));
+  } else {
+    replaceRemoteCitizenBooks(normalized, []);
+  }
+
+  const books = getBooksForCitizen(normalized);
+  const stats = computeCitizenStats(normalized);
+  saveSessionCitizenId(normalized);
+  saveCitizenSessionCache(citizenProfile, books);
+
+  return {
+    citizen: citizenProfile,
+    stats,
+    books,
+  };
 }
 
-export function registerCitizen(input: {
-  fullName: string;
-  citizenId: string;
-  className: string;
-  schoolYear: string;
-  nickname: string;
-  favoriteGenre: string;
-  gender?: StudentGender;
-  avatarStamp?: AvatarStampId;
-}): {
-  citizen: CitizenProfile;
-  stats: CitizenStats;
-  books: BookRecord[];
-} {
-  const normalized = normalizeCitizenId(input.citizenId);
-  const fullName = input.fullName.trim();
-  const nickname = input.nickname.trim();
-  const favoriteGenre = input.favoriteGenre.trim();
-  const className = input.className.trim() || 'FSC';
-  const schoolYear = input.schoolYear.trim() || getCurrentSchoolYear();
-  const gender: StudentGender = input.gender ?? inferGenderFromName(fullName);
+export async function rollbackStudentRegistration(citizenId: string): Promise<void> {
+  const normalized = normalizeCitizenId(citizenId);
+  if (!normalized) return;
 
-  if (!fullName || !normalized || !nickname || !favoriteGenre) {
-    throw new Error('Vui lòng điền đầy đủ các thông tin bắt buộc để kích hoạt Hộ chiếu.');
-  }
+  memoryCitizensStore = getAllCitizens().filter(
+    (c) => normalizeCitizenId(c.citizenId) !== normalized
+  );
+  memoryRosterStore = getSchoolRoster().filter(
+    (s) => normalizeCitizenId(s.citizenId) !== normalized
+  );
+  saveSessionCitizenId(null);
 
-  const citizens = getAllCitizens();
-  const existing = citizens.find((c) => normalizeCitizenId(c.citizenId) === normalized);
-  if (existing) {
-    throw new Error(
-      `Mã ID "${normalized}" đã được kích hoạt Hộ chiếu. Vui lòng chuyển sang tab "Học sinh" để đăng nhập.`
-    );
-  }
-
-  const newCitizen: CitizenProfile = {
-    citizenId: normalized,
-    fullName,
-    className,
-    schoolYear,
-    nickname,
-    favoriteGenre,
-    gender,
-    avatarStamp: input.avatarStamp ?? 'book',
-    avatarPhoto: getDefaultPortraitForGender(gender),
-    createdAt: new Date().toISOString(),
-  };
-
-  const nextCitizens = [newCitizen, ...citizens];
-  memoryCitizensStore = nextCitizens;
-
-  const roster = getSchoolRoster();
-  if (!roster.some((s) => normalizeCitizenId(s.citizenId) === normalized)) {
-    memoryRosterStore = [
-      { citizenId: normalized, fullName, className, schoolYear, gender, nickname, favoriteGenre },
-      ...roster,
-    ];
-  }
-
-  void syncSingleStudentRowToSupabase(normalized);
-
-  saveSessionCitizenId(normalized);
-  saveCitizenSessionCache(newCitizen, []);
-  return {
-    citizen: newCitizen,
-    stats: computeCitizenStats(normalized, undefined, nextCitizens),
-    books: [],
-  };
+  const supabase = getSupabaseClient();
+  if (!supabase) return;
+  await supabase
+    .from(SUPABASE_STUDENTS_TABLE)
+    .delete()
+    .ilike('citizen_id', escapeLikePattern(normalized))
+    .then(() => undefined, () => undefined);
 }
 
 export async function registerCitizenAsync(input: {
@@ -1604,7 +1157,7 @@ export async function registerCitizenAsync(input: {
   books: BookRecord[];
 }> {
   const normalized = normalizeCitizenId(input.citizenId);
-  const fullName = input.fullName.trim();
+  const fullName = input.fullName.trim().replace(/\s+/g, ' ');
   const nickname = input.nickname.trim();
   const favoriteGenre = input.favoriteGenre.trim();
   const className = input.className.trim();
@@ -1615,85 +1168,75 @@ export async function registerCitizenAsync(input: {
     throw new Error('Vui lòng điền đầy đủ Họ và tên, Mã ID học sinh, Lớp học và thông tin Hộ chiếu.');
   }
 
-  if (isSupabaseConfigured()) {
-    const supabase = requireSupabaseClient();
-    const escapedPattern = `%${escapeLikePattern(normalized)}%`;
+  const supabase = requireSupabaseClient();
 
-    const { data: existingRows, error: checkErr } = await supabase
-      .from(SUPABASE_STUDENTS_TABLE)
-      .select('*')
-      .ilike('citizen_id', escapedPattern)
-      .limit(25);
+  const [matchedStudent, matchedProgress] = await Promise.all([
+    findStudentRowOnSupabase(supabase, input.citizenId),
+    findProgressRowOnSupabase(supabase, input.citizenId),
+  ]);
 
-    if (checkErr) {
-      throw new Error(
-        formatSupabaseError(checkErr, 'Không thể kiểm tra Mã ID học sinh trên Supabase')
-      );
-    }
-
-    const matchedRow = ((existingRows ?? []) as SupabaseStudentRow[]).find(
-      (r) => normalizeCitizenId(String(r.citizen_id ?? '')) === normalized
+  if (matchedStudent || matchedProgress) {
+    throw new Error(
+      `Mã ID đã được đăng ký (${normalized}). Vui lòng kiểm tra lại hoặc chuyển sang tab "Học sinh" để đăng nhập.`
     );
-
-    if (matchedRow && matchedRow.passport_activated) {
-      throw new Error(
-        `Mã ID "${normalized}" đã được kích hoạt Hộ chiếu trên hệ thống. Vui lòng chuyển sang tab "Học sinh" để đăng nhập.`
-      );
-    }
-
-    const newCitizen: CitizenProfile = {
-      citizenId: normalized,
-      fullName,
-      className,
-      schoolYear,
-      nickname,
-      favoriteGenre,
-      gender,
-      avatarStamp: input.avatarStamp ?? 'book',
-      avatarPhoto: getDefaultPortraitForGender(gender),
-      createdAt: matchedRow?.created_at || new Date().toISOString(),
-      sourceBatchId: matchedRow?.source_batch_id || undefined,
-      sourceFileName: matchedRow?.source_file_name || undefined,
-    };
-
-    const rosterEntry: SchoolRosterStudent = {
-      citizenId: normalized,
-      fullName,
-      className,
-      schoolYear,
-      gender,
-      nickname,
-      favoriteGenre,
-      sourceBatchId: matchedRow?.source_batch_id || undefined,
-      sourceFileName: matchedRow?.source_file_name || undefined,
-    };
-
-    // Strict upsert to Supabase — throws detailed error if Supabase rejects the save
-    const studentRow = toSupabaseStudentRow(newCitizen, rosterEntry);
-    if (matchedRow?.citizen_id) {
-      studentRow.citizen_id = matchedRow.citizen_id;
-    }
-    const savedRow = await upsertSingleStudentRowStrict(studentRow);
-    const savedCitizen = rowToCitizenProfile(savedRow);
-
-    ensureCitizenInMemory(savedCitizen);
-    const otherRoster = getSchoolRoster().filter(
-      (s) => normalizeCitizenId(s.citizenId) !== normalized
-    );
-    memoryRosterStore = [rosterEntry, ...otherRoster];
-
-    saveSessionCitizenId(normalized);
-    const existingBooks = getBooksForCitizen(normalized);
-    saveCitizenSessionCache(savedCitizen, existingBooks);
-
-    return {
-      citizen: savedCitizen,
-      stats: computeCitizenStats(normalized),
-      books: existingBooks,
-    };
   }
 
-  return registerCitizen(input);
+  const newCitizen: CitizenProfile = {
+    citizenId: normalized,
+    fullName,
+    className,
+    schoolYear,
+    nickname,
+    favoriteGenre,
+    gender,
+    avatarStamp: input.avatarStamp ?? 'book',
+    avatarPhoto: getDefaultPortraitForGender(gender),
+    createdAt: new Date().toISOString(),
+  };
+
+  const rosterEntry: SchoolRosterStudent = {
+    citizenId: normalized,
+    fullName,
+    className,
+    schoolYear,
+    gender,
+    nickname,
+    favoriteGenre,
+  };
+
+  const studentRow = toSupabaseStudentRow(newCitizen, rosterEntry);
+  const { data: insertedData, error: insertErr } = await supabase
+    .from(SUPABASE_STUDENTS_TABLE)
+    .insert(studentRow)
+    .select('*')
+    .single();
+
+  if (insertErr) {
+    if (String((insertErr as { code?: string }).code ?? '') === '23505') {
+      throw new Error(
+        `Mã ID đã được đăng ký (${normalized}). Vui lòng chuyển sang tab "Học sinh" để đăng nhập.`
+      );
+    }
+    throw new Error(
+      formatSupabaseError(insertErr, 'Supabase từ chối lưu hồ sơ học sinh mới')
+    );
+  }
+
+  const savedRow = (insertedData as SupabaseStudentRow | null) ?? studentRow;
+  const savedCitizen = rowToCitizenProfile(savedRow);
+
+  ensureCitizenInMemory(savedCitizen);
+  const otherRoster = getSchoolRoster().filter(
+    (s) => normalizeCitizenId(s.citizenId) !== normalized
+  );
+  memoryRosterStore = [rosterEntry, ...otherRoster];
+  replaceRemoteCitizenBooks(normalized, []);
+
+  return {
+    citizen: savedCitizen,
+    stats: computeCitizenStats(normalized),
+    books: [],
+  };
 }
 
 export function updateCitizenProfile(
@@ -2271,12 +1814,14 @@ export async function syncRosterFromServer(): Promise<{
   hasUploadedRoster: boolean;
   roster: SchoolRosterStudent[];
   batches: RosterUploadBatch[];
+  syncedFromSupabase: boolean;
 }> {
   if (!isSupabaseConfigured()) {
     return {
       hasUploadedRoster: getRosterBatches().length > 0,
       roster: getSchoolRoster(),
       batches: getRosterBatches(),
+      syncedFromSupabase: false,
     };
   }
   const supabase = getSupabaseClient();
@@ -2285,9 +1830,11 @@ export async function syncRosterFromServer(): Promise<{
       hasUploadedRoster: getRosterBatches().length > 0,
       roster: getSchoolRoster(),
       batches: getRosterBatches(),
+      syncedFromSupabase: false,
     };
   }
 
+  let syncedFromSupabase = false;
   try {
     const [studentsRes, batchesRes, settingsRes] = await Promise.all([
       supabase.from(SUPABASE_STUDENTS_TABLE).select('*').order('created_at', { ascending: false }),
@@ -2323,24 +1870,14 @@ export async function syncRosterFromServer(): Promise<{
     }
 
     if (!studentsRes.error && Array.isArray(studentsRes.data)) {
-      let rows = studentsRes.data as SupabaseStudentRow[];
-      if (rows.length === 0) {
-        const seedCitizens = buildSeedCitizens();
-        const seedRoster = buildSeedRoster();
-        const cMap = new Map(seedCitizens.map((c) => [normalizeCitizenId(c.citizenId), c]));
-        const rMap = new Map(seedRoster.map((r) => [normalizeCitizenId(r.citizenId), r]));
-        const seedIds = Array.from(new Set([...cMap.keys(), ...rMap.keys()]));
-        const seedPayload = seedIds.map((id) => toSupabaseStudentRow(cMap.get(id), rMap.get(id)));
-        await upsertStudentRowsInChunks(seedPayload);
-        rows = seedPayload;
-      }
-
+      const rows = studentsRes.data as SupabaseStudentRow[];
       memoryCitizensStore = rows
         .filter((r) => r.passport_activated)
         .map(rowToCitizenProfile);
       memoryRosterStore = rows
         .filter((r) => r.in_roster)
         .map(rowToRosterStudent);
+      syncedFromSupabase = true;
     }
   } catch {
     // Non-fatal fallback
@@ -2350,6 +1887,7 @@ export async function syncRosterFromServer(): Promise<{
     hasUploadedRoster: getRosterBatches().length > 0,
     roster: getSchoolRoster(),
     batches: getRosterBatches(),
+    syncedFromSupabase,
   };
 }
 
