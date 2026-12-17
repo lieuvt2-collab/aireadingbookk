@@ -39,7 +39,7 @@ export interface ExtractedPdfBookInput {
   summary?: string;
 }
 
-interface SupabaseLibraryBookRow {
+interface SupabaseBookRow {
   id: string;
   shelf_ids: BookShelfId[] | string[] | null;
   title: string;
@@ -70,6 +70,7 @@ interface SupabaseLibraryBookRow {
 }
 
 const STORAGE_KEY_UPLOADED_BOOKS = 'hcds_uploaded_library_books_v1';
+const SUPABASE_BOOKS_TABLE = 'books';
 const SUPABASE_MEDIA_BUCKET = 'library-media';
 const DB_NAME = 'hcds_book_world_files_db';
 const DB_VERSION = 1;
@@ -135,6 +136,114 @@ const SHELF_COVER_PRESETS: Record<BookShelfId, LibraryBookItem['cover']> = {
   },
 };
 
+function buildInitialSampleBooks(): UploadedBookMeta[] {
+  const now = Date.now();
+  return [
+    {
+      id: 'sample-de-men-phieu-luu-ky',
+      isUploaded: true,
+      hasAttachedFile: false,
+      shelfIds: ['thieu-nhi'],
+      title: 'Dế Mèn phiêu lưu ký',
+      author: 'Tô Hoài',
+      publisher: 'NXB Kim Đồng',
+      genre: 'Truyện thiếu nhi',
+      year: '2024',
+      pages: 144,
+      ageGroup: 'Dành cho học sinh',
+      shortDesc:
+        'Hành trình trưởng thành của chú Dế Mèn từ tính cách kiêu căng, xốc nổi trở thành người bạn nghĩa hiệp, biết yêu thương muôn loài.',
+      fullSummary:
+        'Dế Mèn phiêu lưu ký là kiệt tác văn học thiếu nhi Việt Nam của nhà văn Tô Hoài. Trải qua biến cố thương tâm với người hàng xóm Dế Choắt vì trò đùa dại dột trêu chị Cốc, Dế Mèn ân hận sâu sắc và lên đường phiêu lưu khắp thế giới loài vật cùng người bạn tri kỷ Dế Trũi. Qua từng chặng đường đối mặt với bọn Nhện hung dữ, bác Xiến Tóc, thầy đồ Cóc hay Châu Chấu Voi, Dế Mèn dần rèn luyện lòng dũng cảm, tinh thần đoàn kết và khát vọng hòa bình cho muôn loài.',
+      hasCustomSummary: true,
+      sourceContent:
+        'Dế Mèn vốn là chàng dế thanh niên cường tráng nhưng thuở ban đầu rất kiêu căng, tự phụ. Vì trêu chọc chị Cốc mà Dế Mèn gián tiếp gây ra cái chết oan uổng cho người bạn hàng xóm ốm yếu là Dế Choắt. Trước khi mất, Dế Choắt khuyên Dế Mèn: "Ở đời mà có thói hung hăng bậy bạ, có óc mà không biết nghĩ, sớm muộn rồi cũng mang vạ vào mình đấy". Lời trăn trối ấy khiến Dế Mèn thức tỉnh, rời hang lên đường phiêu lưu để mở rộng tầm mắt và rèn luyện bản thân. Trên hành trình chu du, Dế Mèn kết nghĩa anh em với Dế Trũi, từng bị bắt làm trò tiêu khiển cho lũ trẻ, từng đối đầu với Võ sĩ Bọ Ngựa, thầy đồ Cóc và đại chiến với bọn Nhện chăng lưới để giải cứu chị Nhà Trò hiền lành. Sau bao thử thách, Dế Mèn trở thành thủ lĩnh nghĩa hiệp, truyền thông điệp muôn loài kết tình anh em.',
+      contentUpdatedAt: new Date(now - 2000).toISOString(),
+      hasSufficientContent: true,
+      hasVerifiedQuestionBank: false,
+      highlights: [
+        'Tác phẩm văn học thiếu nhi kinh điển của nhà văn Tô Hoài',
+        'Bài học sâu sắc về lòng nhân ái, biết nhận lỗi và sửa sai',
+        'Tình bạn gắn bó giữa Dế Mèn và Dế Trũi trên hành trình phiêu lưu',
+      ],
+      cover: SHELF_COVER_PRESETS['thieu-nhi'],
+      fileName: '',
+      fileType: 'catalog/sample',
+      fileSize: 0,
+      uploadedBy: 'Hệ thống Book World',
+      uploadedAt: new Date(now - 2000).toISOString(),
+    },
+    {
+      id: 'sample-bup-sen-xanh',
+      isUploaded: true,
+      hasAttachedFile: false,
+      shelfIds: ['bac-ho'],
+      title: 'Búp sen xanh',
+      author: 'Sơn Tùng',
+      publisher: 'NXB Kim Đồng',
+      genre: 'Tiểu thuyết lịch sử',
+      year: '2024',
+      pages: 364,
+      ageGroup: 'Dành cho học sinh',
+      shortDesc:
+        'Câu chuyện xúc động về tuổi thơ, gia đình và những năm tháng hun đúc chí lớn tìm đường cứu nước của Chủ tịch Hồ Chí Minh.',
+      fullSummary:
+        'Búp sen xanh là cuốn tiểu thuyết lịch sử nổi tiếng của nhà văn Sơn Tùng viết về thời niên thiếu của Chủ tịch Hồ Chí Minh. Từ làng Sen, Hoàng Trù quê ngoại xứ Nghệ đến những năm tháng theo cha vào kinh thành Huế, cậu bé Nguyễn Sinh Cung sớm bộc lộ trí thông minh, tinh thần ham học hỏi, lòng thương người sâu sắc và nỗi đau trước cảnh nước mất nhà tan. Tác phẩm tái hiện hành trình trưởng thành thành chàng thanh niên Nguyễn Tất Thành giàu nghị lực, quyết chí ra đi tìm đường cứu nước từ Bến Nhà Rồng năm 1911.',
+      hasCustomSummary: true,
+      sourceContent:
+        'Tác phẩm Búp sen xanh của nhà văn Sơn Tùng chia làm ba chương lớn: Thời thơ ấu, Thời niên thiếu và Tuổi hai mươi. Ở làng Hoàng Trù và làng Sen thuộc huyện Nam Đàn, tỉnh Nghệ An, cậu bé Nguyễn Sinh Cung lớn lên trong gia đình nhà nho nghèo giàu lòng yêu nước của cụ Phó bảng Nguyễn Sinh Sắc và bà Hoàng Thị Loan. Dù cuộc sống giản dị, cậu bé Cung luôn chăm chỉ học chữ, biết lắng nghe những câu hò ví giặm và thấu hiểu nỗi cơ cực của người dân lao động. Khi theo gia đình vào kinh đô Huế, biến cố mẹ mất sớm và em nhỏ qua đời càng hun đúc ý chí tự lập. Năm tháng dạy học ở trường Dục Thanh (Phan Thiết) giúp anh giáo Nguyễn Tất Thành truyền lửa yêu nước cho học trò trước khi bước lên con tàu Amiral Latouche-Tréville tại Bến Nhà Rồng ngày 5/6/1911.',
+      contentUpdatedAt: new Date(now - 1000).toISOString(),
+      hasSufficientContent: true,
+      hasVerifiedQuestionBank: false,
+      highlights: [
+        'Tái hiện chân thực tuổi thơ của cậu bé Nguyễn Sinh Cung tại làng Sen, Huế và Phan Thiết',
+        'Bài học về hiếu thảo, tinh thần hiếu học và lý tưởng sống cao đẹp',
+        'Tác phẩm tiêu biểu trong Tủ sách Bác Hồ của thiếu nhi Việt Nam',
+      ],
+      cover: SHELF_COVER_PRESETS['bac-ho'],
+      fileName: '',
+      fileType: 'catalog/sample',
+      fileSize: 0,
+      uploadedBy: 'Hệ thống Book World',
+      uploadedAt: new Date(now - 1000).toISOString(),
+    },
+    {
+      id: 'sample-hoang-tu-be',
+      isUploaded: true,
+      hasAttachedFile: false,
+      shelfIds: ['kinh-dien'],
+      title: 'Hoàng tử bé',
+      author: 'Antoine de Saint-Exupéry',
+      publisher: 'NXB Văn học',
+      genre: 'Văn học kinh điển',
+      year: '2024',
+      pages: 112,
+      ageGroup: 'Dành cho học sinh',
+      shortDesc:
+        'Cuộc gặp gỡ kỳ diệu giữa viên phi công lạc giữa sa mạc Sahara và cậu hoàng tử nhỏ đến từ tiểu hành tinh B612.',
+      fullSummary:
+        'Hoàng tử bé là kiệt tác triết lý giàu chất thơ của nhà văn Pháp Antoine de Saint-Exupéry. Sau khi máy bay gặp sự cố giữa sa mạc Sahara, viên phi công bất ngờ gặp cậu bé tóc vàng đến từ tiểu hành tinh B612 nhỏ bé. Qua những lời kể ngây thơ nhưng sâu sắc về bông hoa hồng kiêu kỳ, ba ngọn núi lửa, cây bao báp và chuyến du hành qua các hành tinh kỳ lạ, đặc biệt là cuộc trò chuyện với chú Cáo về ý nghĩa của việc "cảm hóa", cuốn sách nhắc nhở mỗi người hãy luôn gìn giữ trái tim trong sáng và biết trân trọng tình bạn.',
+      hasCustomSummary: true,
+      sourceContent:
+        'Hoàng tử bé sống trên tiểu hành tinh B612 chỉ lớn hơn một ngôi nhà đôi chút, nơi có ba ngọn núi lửa nhỏ và một bông hoa hồng kiêu kỳ nhưng rất mong manh. Lo sợ hạt giống cây bao báp mọc tràn làm vỡ hành tinh, cậu chăm chỉ nhổ cây mỗi sáng. Vì giận dỗi và hiểu lầm bông hoa hồng của mình, Hoàng tử bé rời hành tinh đi chu du qua sáu hành tinh do ông vua, kẻ khoác lác, người nghiện rượu, nhà buôn sao, người thắp đèn và nhà địa lý cai quản. Khi đặt chân xuống Trái Đất giữa sa mạc Sahara, cậu gặp con rắn vàng, vườn năm nghìn bông hồng và đặc biệt là chú Cáo thông minh. Chú Cáo dạy Hoàng tử bé bí mật: "Người ta chỉ nhìn thấy rõ bằng trái tim. Điều cốt yếu thì mắt thường không thấy được" và "Bạn mãi mãi có trách nhiệm với những gì bạn đã cảm hóa".',
+      contentUpdatedAt: new Date(now).toISOString(),
+      hasSufficientContent: true,
+      hasVerifiedQuestionBank: false,
+      highlights: [
+        'Kiệt tác văn học thế giới dành cho mọi lứa tuổi của Antoine de Saint-Exupéry',
+        'Thông điệp bất hủ về tình bạn, trách nhiệm và sự cảm hóa',
+        'Hình tượng tiểu hành tinh B612, bông hoa hồng và chú Cáo giàu ý nghĩa',
+      ],
+      cover: SHELF_COVER_PRESETS['kinh-dien'],
+      fileName: '',
+      fileType: 'catalog/sample',
+      fileSize: 0,
+      uploadedBy: 'Hệ thống Book World',
+      uploadedAt: new Date(now).toISOString(),
+    },
+  ];
+}
+
 function normalizeBookShelfIds(raw: unknown): BookShelfId[] {
   if (Array.isArray(raw)) {
     const valid = raw.filter(
@@ -159,7 +268,7 @@ function normalizeBookRecord(book: UploadedBookMeta): UploadedBookMeta {
   };
 }
 
-function rowToUploadedBook(row: SupabaseLibraryBookRow): UploadedBookMeta {
+function rowToUploadedBook(row: SupabaseBookRow): UploadedBookMeta {
   const shelfIds = normalizeBookShelfIds(row.shelf_ids);
   const sourceContent = typeof row.source_content === 'string' ? row.source_content : undefined;
   const hasSufficient =
@@ -201,7 +310,7 @@ function rowToUploadedBook(row: SupabaseLibraryBookRow): UploadedBookMeta {
   });
 }
 
-function uploadedBookToRow(book: UploadedBookMeta): SupabaseLibraryBookRow {
+function uploadedBookToRow(book: UploadedBookMeta): SupabaseBookRow {
   const norm = normalizeBookRecord(book);
   const safeFileUrl =
     norm.fileUrl && !norm.fileUrl.startsWith('blob:') ? norm.fileUrl : null;
@@ -297,10 +406,6 @@ function sanitizeStorageFileName(fileName: string): string {
   return cleaned || `file-${Date.now()}`;
 }
 
-/**
- * Tries uploading binary media (book cover or PDF/TXT file) to Supabase Storage bucket `library-media`.
- * If the Storage bucket isn't provisioned yet, falls back gracefully to inline Data URL for reasonable sizes.
- */
 async function uploadMediaOrDataUrl(
   folder: 'covers' | 'files',
   fileName: string,
@@ -335,34 +440,60 @@ async function uploadMediaOrDataUrl(
   return undefined;
 }
 
-async function fetchAllBooksFromSupabaseRows(): Promise<UploadedBookMeta[]> {
+async function fetchAllBooksFromSupabaseRows(
+  options: { seedIfEmpty?: boolean } = {}
+): Promise<UploadedBookMeta[]> {
+  const { seedIfEmpty = true } = options;
   const supabase = requireSupabaseClient();
   const { data, error } = await supabase
-    .from('library_books')
+    .from(SUPABASE_BOOKS_TABLE)
     .select('*')
     .order('uploaded_at', { ascending: false });
 
   if (error) {
-    throw new Error(formatSupabaseError(error, 'Không thể tải danh sách sách từ Supabase.'));
+    throw new Error(formatSupabaseError(error, 'Không thể tải danh sách sách từ bảng books trên Supabase.'));
   }
 
-  const rows = Array.isArray(data) ? (data as SupabaseLibraryBookRow[]) : [];
+  const rows = Array.isArray(data) ? (data as SupabaseBookRow[]) : [];
+
+  // Only seed the 3 initial sample books when the Supabase `books` table is completely empty
+  if (rows.length === 0 && seedIfEmpty) {
+    const sampleBooks = buildInitialSampleBooks();
+    const sampleRows = sampleBooks.map(uploadedBookToRow);
+    const { error: seedError } = await supabase
+      .from(SUPABASE_BOOKS_TABLE)
+      .upsert(sampleRows, { onConflict: 'id', ignoreDuplicates: true });
+
+    if (!seedError) {
+      const { data: seededData } = await supabase
+        .from(SUPABASE_BOOKS_TABLE)
+        .select('*')
+        .order('uploaded_at', { ascending: false });
+      const seededBooks =
+        Array.isArray(seededData) && seededData.length > 0
+          ? (seededData as SupabaseBookRow[]).map((r) => rowToUploadedBook(r))
+          : sampleBooks;
+      writeLocalBooksCache(seededBooks);
+      return seededBooks;
+    }
+  }
+
   const books = rows.map((row) => rowToUploadedBook(row));
   writeLocalBooksCache(books);
   return books;
 }
 
-async function upsertBooksToSupabase(rows: SupabaseLibraryBookRow[]): Promise<void> {
+async function upsertBooksToSupabase(rows: SupabaseBookRow[]): Promise<void> {
   if (rows.length === 0) return;
   const supabase = requireSupabaseClient();
   const CHUNK_SIZE = 20;
   for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
     const chunk = rows.slice(i, i + CHUNK_SIZE);
     const { error } = await supabase
-      .from('library_books')
+      .from(SUPABASE_BOOKS_TABLE)
       .upsert(chunk, { onConflict: 'id' });
     if (error) {
-      throw new Error(formatSupabaseError(error, 'Không thể lưu sách lên Supabase.'));
+      throw new Error(formatSupabaseError(error, 'Không thể lưu sách lên bảng books trên Supabase.'));
     }
   }
 }
@@ -462,7 +593,14 @@ export function revokeCachedCoverUrl(coverBlobKey?: string): void {
 export function getUploadedBooks(): UploadedBookMeta[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY_UPLOADED_BOOKS);
-    if (!raw) return [];
+    if (!raw) {
+      if (!isSupabaseConfigured()) {
+        const samples = buildInitialSampleBooks();
+        writeLocalBooksCache(samples);
+        return samples;
+      }
+      return [];
+    }
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed)
       ? (parsed as UploadedBookMeta[]).map((b) => normalizeBookRecord(b))
@@ -473,8 +611,8 @@ export function getUploadedBooks(): UploadedBookMeta[] {
 }
 
 /**
- * Fetch the authoritative Book World catalog directly from Supabase
- * and synchronize local cache so all students/browsers see the latest books.
+ * Fetch the authoritative Book World catalog directly from the `books` table on Supabase.
+ * If the Supabase `books` table is empty, seeds the 3 initial sample books once.
  */
 export async function fetchLibraryBooksFromServer(): Promise<UploadedBookMeta[]> {
   const localBooks = getUploadedBooks();
@@ -482,20 +620,20 @@ export async function fetchLibraryBooksFromServer(): Promise<UploadedBookMeta[]>
     return localBooks;
   }
   try {
-    return await fetchAllBooksFromSupabaseRows();
+    return await fetchAllBooksFromSupabaseRows({ seedIfEmpty: true });
   } catch {
     return localBooks;
   }
 }
 
 /**
- * Fetch a single book's stored source content directly from Supabase.
+ * Fetch a single book's stored source content directly from the `books` table on Supabase.
  */
 export async function fetchBookSourceContent(bookId: string): Promise<string> {
   const supabase = getSupabaseClient();
   if (supabase) {
     const { data, error } = await supabase
-      .from('library_books')
+      .from(SUPABASE_BOOKS_TABLE)
       .select('source_content')
       .eq('id', bookId)
       .maybeSingle();
@@ -508,7 +646,7 @@ export async function fetchBookSourceContent(bookId: string): Promise<string> {
 }
 
 /**
- * Automatically rescue any legacy browser-local books by syncing them up to Supabase.
+ * Rescue any legacy browser-local books (excluding built-in samples) up to Supabase `books`.
  */
 export async function syncLocalBooksToServer(_adminToken: string): Promise<UploadedBookMeta[]> {
   const localBooks = getUploadedBooks();
@@ -518,7 +656,7 @@ export async function syncLocalBooksToServer(_adminToken: string): Promise<Uploa
 
   let serverBooks: UploadedBookMeta[] = [];
   try {
-    serverBooks = await fetchAllBooksFromSupabaseRows();
+    serverBooks = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: true });
   } catch {
     return localBooks;
   }
@@ -529,6 +667,7 @@ export async function syncLocalBooksToServer(_adminToken: string): Promise<Uploa
   );
 
   const unsynced = localBooks.filter((b) => {
+    if (b.id.startsWith('sample-')) return false;
     if (b.coverImageUrl?.startsWith('/api/library/media/') || b.fileUrl?.startsWith('/api/library/media/')) {
       return false;
     }
@@ -542,7 +681,7 @@ export async function syncLocalBooksToServer(_adminToken: string): Promise<Uploa
     return serverBooks;
   }
 
-  const rowsToInsert: SupabaseLibraryBookRow[] = [];
+  const rowsToInsert: SupabaseBookRow[] = [];
   for (const book of unsynced) {
     let coverImageUrl = book.coverImageUrl;
     if (book.coverBlobKey) {
@@ -574,12 +713,97 @@ export async function syncLocalBooksToServer(_adminToken: string): Promise<Uploa
 
   try {
     await upsertBooksToSupabase(rowsToInsert);
-    const refreshed = await fetchAllBooksFromSupabaseRows();
+    const refreshed = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
     window.dispatchEvent(new Event('hcds-library-updated'));
     return refreshed;
   } catch {
     return [...serverBooks, ...unsynced];
   }
+}
+
+export async function updateUploadedBookDetails(
+  bookId: string,
+  patch: {
+    shelfId: BookShelfId;
+    title: string;
+    author: string;
+    publisher?: string;
+    year?: string;
+    pages?: string;
+    genre?: string;
+    shortDesc?: string;
+  },
+  adminToken?: string | null
+): Promise<UploadedBookMeta[]> {
+  const title = patch.title.trim();
+  if (!title) {
+    throw new Error('Tên sách không được để trống.');
+  }
+  const author = patch.author.trim() || 'Đang cập nhật';
+  const publisher = patch.publisher?.trim() || undefined;
+  const year = patch.year?.trim() || String(new Date().getFullYear());
+  const pagesLabel = patch.pages?.trim() || undefined;
+  const parsedPages = parseInt(pagesLabel || '', 10);
+  const pages = Number.isFinite(parsedPages) && parsedPages > 0 ? parsedPages : 160;
+  const genre = patch.genre?.trim() || 'Tài liệu đọc sách';
+  const shortDesc = patch.shortDesc?.trim() || '';
+
+  if (isSupabaseConfigured() && adminToken) {
+    const supabase = requireSupabaseClient();
+    const updateData: Record<string, unknown> = {
+      shelf_ids: [patch.shelfId],
+      cover: SHELF_COVER_PRESETS[patch.shelfId],
+      title,
+      author,
+      publisher: publisher ?? null,
+      year,
+      pages,
+      pages_label: pagesLabel ?? null,
+      genre,
+    };
+    if (shortDesc) {
+      updateData.short_desc = shortDesc;
+      updateData.full_summary = shortDesc;
+      updateData.has_custom_summary = true;
+    }
+
+    const { error } = await supabase
+      .from(SUPABASE_BOOKS_TABLE)
+      .update(updateData)
+      .eq('id', bookId);
+
+    if (error) {
+      throw new Error(formatSupabaseError(error, 'Không thể cập nhật thông tin sách trên Supabase.'));
+    }
+
+    const next = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
+    window.dispatchEvent(new Event('hcds-library-updated'));
+    return next;
+  }
+
+  const current = getUploadedBooks();
+  const next = current.map((b) =>
+    b.id === bookId
+      ? {
+          ...b,
+          shelfIds: [patch.shelfId],
+          cover: SHELF_COVER_PRESETS[patch.shelfId],
+          title,
+          author,
+          publisher,
+          year,
+          pages,
+          pagesLabel,
+          genre,
+          shortDesc: shortDesc || b.shortDesc,
+          fullSummary: shortDesc || b.fullSummary,
+          hasCustomSummary: shortDesc ? true : b.hasCustomSummary,
+        }
+      : b
+  );
+  writeLocalBooksCache(next);
+  window.dispatchEvent(new Event('hcds-library-updated'));
+  return next;
 }
 
 export async function updateUploadedBookCover(
@@ -595,7 +819,7 @@ export async function updateUploadedBookCover(
     }
 
     const { error } = await supabase
-      .from('library_books')
+      .from(SUPABASE_BOOKS_TABLE)
       .update({ cover_image_url: coverImageUrl })
       .eq('id', bookId);
 
@@ -603,7 +827,7 @@ export async function updateUploadedBookCover(
       throw new Error(formatSupabaseError(error, 'Không thể cập nhật ảnh bìa trên Supabase.'));
     }
 
-    return await fetchAllBooksFromSupabaseRows();
+    return await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
   }
 
   const current = getUploadedBooks();
@@ -635,7 +859,7 @@ export async function updateUploadedBookShelf(
   if (isSupabaseConfigured() && adminToken) {
     const supabase = requireSupabaseClient();
     const { error } = await supabase
-      .from('library_books')
+      .from(SUPABASE_BOOKS_TABLE)
       .update({
         shelf_ids: [shelfId],
         cover: SHELF_COVER_PRESETS[shelfId],
@@ -646,7 +870,7 @@ export async function updateUploadedBookShelf(
       throw new Error(formatSupabaseError(error, 'Không thể cập nhật danh mục sách trên Supabase.'));
     }
 
-    return await fetchAllBooksFromSupabaseRows();
+    return await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
   }
 
   const current = getUploadedBooks();
@@ -744,7 +968,7 @@ export async function updateUploadedBookContent(
     if (typeof fileSize === 'number') updatePatch.file_size = fileSize;
 
     const { error } = await supabase
-      .from('library_books')
+      .from(SUPABASE_BOOKS_TABLE)
       .update(updatePatch)
       .eq('id', bookId);
 
@@ -752,7 +976,7 @@ export async function updateUploadedBookContent(
       throw new Error(formatSupabaseError(error, 'Không thể lưu nội dung tài liệu sách trên Supabase.'));
     }
 
-    const next = await fetchAllBooksFromSupabaseRows();
+    const next = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
     window.dispatchEvent(new Event('hcds-library-updated'));
     return next;
   }
@@ -778,7 +1002,7 @@ export async function updateUploadedBookContent(
 }
 
 export async function uploadBookToLibrary(input: {
-  file: File;
+  file?: File | null;
   shelfId: BookShelfId;
   title: string;
   author: string;
@@ -795,6 +1019,7 @@ export async function uploadBookToLibrary(input: {
   let extractedTxt = input.sourceContent?.trim() || '';
   if (
     !extractedTxt &&
+    input.file &&
     (input.file.type === 'text/plain' || /\.txt$/i.test(input.file.name))
   ) {
     extractedTxt = (await input.file.text().catch(() => '')).trim();
@@ -804,7 +1029,9 @@ export async function uploadBookToLibrary(input: {
   const pagesCount =
     Number.isFinite(parsedPages) && parsedPages > 0
       ? parsedPages
-      : Math.max(12, Math.round(input.file.size / 4500));
+      : input.file
+        ? Math.max(12, Math.round(input.file.size / 4500))
+        : 160;
 
   const title = input.title.trim();
   const author = input.author.trim() || 'Đang cập nhật';
@@ -813,13 +1040,17 @@ export async function uploadBookToLibrary(input: {
   const genre = input.genre.trim() || 'Tài liệu đọc sách';
   const shortDesc =
     input.shortDesc.trim() ||
-    `Tệp sách ${input.file.name} được tải lên Thư viện Book World.`;
+    (input.file
+      ? `Tệp sách ${input.file.name} được tải lên Thư viện Book World.`
+      : `Đầu sách "${title}" của tác giả ${author}.`);
   const fullSummary =
     input.shortDesc.trim() ||
-    `Tệp sách "${title}" (${input.file.name}) đã được lưu trữ trực tiếp trong Thư viện Book World. Học sinh có thể mở đọc trực tiếp hoặc tải về máy để nghiên cứu và Check-in AI Reading Passport - Hộ chiếu sách thông minh.`;
+    (input.file
+      ? `Tệp sách "${title}" (${input.file.name}) đã được lưu trữ trực tiếp trong Thư viện Book World. Học sinh có thể mở đọc trực tiếp hoặc tải về máy để nghiên cứu và Check-in AI Reading Passport - Hộ chiếu sách thông minh.`
+      : `Đầu sách "${title}" của tác giả ${author} trong Thư viện Book World.`);
 
   if (isSupabaseConfigured() && input.adminToken) {
-    const existingBooks = await fetchAllBooksFromSupabaseRows();
+    const existingBooks = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
     const matched = existingBooks.find(
       (b) =>
         b.title.trim().toLowerCase() === title.toLowerCase() &&
@@ -837,9 +1068,10 @@ export async function uploadBookToLibrary(input: {
       }
     }
 
-    const fileUrl =
-      (await uploadMediaOrDataUrl('files', input.file.name, input.file, 3_500_000)) ??
-      matched?.fileUrl;
+    const fileUrl = input.file
+      ? (await uploadMediaOrDataUrl('files', input.file.name, input.file, 3_500_000)) ??
+        matched?.fileUrl
+      : matched?.fileUrl;
 
     const nowIso = new Date().toISOString();
     const meta: UploadedBookMeta = {
@@ -867,31 +1099,33 @@ export async function uploadBookToLibrary(input: {
         Boolean(matched?.hasSufficientContent),
       hasVerifiedQuestionBank: matched?.hasVerifiedQuestionBank,
       highlights: [
-        `Định dạng tệp gốc: ${input.file.name}`,
+        ...(input.file ? [`Định dạng tệp gốc: ${input.file.name}`] : []),
         ...(publisher ? [`Nhà xuất bản: ${publisher}`] : []),
         `Người tải lên: ${input.uploadedBy}`,
-        'Có thể mở đọc trực tiếp hoặc tải xuống thiết bị bất cứ lúc nào.',
+        'Được lưu trực tiếp trên hệ thống Book World.',
       ],
       cover: SHELF_COVER_PRESETS[input.shelfId],
-      fileName: input.file.name,
-      fileType: input.file.type || 'application/pdf',
-      fileSize: input.file.size,
+      fileName: input.file?.name || matched?.fileName || '',
+      fileType: input.file?.type || matched?.fileType || 'catalog/manual',
+      fileSize: input.file?.size ?? matched?.fileSize ?? 0,
       coverImageUrl,
       uploadedBy: input.uploadedBy,
       uploadedAt: nowIso,
     };
 
     await upsertBooksToSupabase([uploadedBookToRow(meta)]);
-    return await fetchAllBooksFromSupabaseRows();
+    return await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
   }
 
   const id = `upl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-  await saveBookFileBlob(id, input.file);
+  if (input.file) {
+    await saveBookFileBlob(id, input.file);
+  }
 
   const meta: UploadedBookMeta = {
     id,
     isUploaded: true,
-    hasAttachedFile: true,
+    hasAttachedFile: Boolean(input.file),
     shelfIds: [input.shelfId],
     title,
     author,
@@ -906,15 +1140,14 @@ export async function uploadBookToLibrary(input: {
     hasCustomSummary: input.shortDesc.trim().length > 0,
     sourceContent: extractedTxt || undefined,
     highlights: [
-      `Định dạng tệp gốc: ${input.file.name}`,
+      ...(input.file ? [`Định dạng tệp gốc: ${input.file.name}`] : []),
       ...(publisher ? [`Nhà xuất bản: ${publisher}`] : []),
       `Người tải lên: ${input.uploadedBy}`,
-      'Có thể mở đọc trực tiếp hoặc tải xuống thiết bị bất cứ lúc nào.',
     ],
     cover: SHELF_COVER_PRESETS[input.shelfId],
-    fileName: input.file.name,
-    fileType: input.file.type || 'application/octet-stream',
-    fileSize: input.file.size,
+    fileName: input.file?.name || '',
+    fileType: input.file?.type || 'catalog/manual',
+    fileSize: input.file?.size ?? 0,
     coverImageUrl: input.coverImageUrl,
     uploadedBy: input.uploadedBy,
     uploadedAt: new Date().toISOString(),
@@ -956,7 +1189,7 @@ export async function importCatalogBooksFromExcel(input: {
   const { overwriteExisting = true, overrideShelf = true } = input;
 
   if (isSupabaseConfigured() && input.adminToken) {
-    const existing = await fetchAllBooksFromSupabaseRows();
+    const existing = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
     const existingByKey = new Map<string, UploadedBookMeta>();
     const existingByTitle = new Map<string, UploadedBookMeta>();
 
@@ -971,7 +1204,7 @@ export async function importCatalogBooksFromExcel(input: {
 
     const baseTime = Date.now();
     const seenInBatch = new Set<string>();
-    const rowsToUpsert: SupabaseLibraryBookRow[] = [];
+    const rowsToUpsert: SupabaseBookRow[] = [];
     let added = 0;
     let updated = 0;
     let skippedDuplicates = 0;
@@ -1094,7 +1327,7 @@ export async function importCatalogBooksFromExcel(input: {
     }
 
     await upsertBooksToSupabase(rowsToUpsert);
-    const refreshed = await fetchAllBooksFromSupabaseRows();
+    const refreshed = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
     return {
       added,
       updated,
@@ -1273,13 +1506,13 @@ export async function importCatalogBooksFromPdf(input: {
 
   if (isSupabaseConfigured() && input.adminToken) {
     const sharedFileUrl = await uploadMediaOrDataUrl('files', input.file.name, input.file, 3_500_000);
-    const existing = await fetchAllBooksFromSupabaseRows();
+    const existing = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
     const existingByTitle = new Map<string, UploadedBookMeta>();
     for (const b of existing) {
       existingByTitle.set(b.title.trim().toLowerCase(), b);
     }
 
-    const rowsToUpsert: SupabaseLibraryBookRow[] = validItems.map((item, idx) => {
+    const rowsToUpsert: SupabaseBookRow[] = validItems.map((item, idx) => {
       const title = item.title.trim();
       const author = item.author.trim() || 'Đang cập nhật';
       const parsedPages = parseInt(item.pages || '', 10);
@@ -1328,7 +1561,7 @@ export async function importCatalogBooksFromPdf(input: {
     });
 
     await upsertBooksToSupabase(rowsToUpsert);
-    const refreshed = await fetchAllBooksFromSupabaseRows();
+    const refreshed = await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
     return { added: rowsToUpsert.length, books: refreshed };
   }
 
@@ -1387,7 +1620,7 @@ export async function removeUploadedBook(
   if (isSupabaseConfigured() && adminToken) {
     const supabase = requireSupabaseClient();
     const { error } = await supabase
-      .from('library_books')
+      .from(SUPABASE_BOOKS_TABLE)
       .delete()
       .eq('id', bookId);
 
@@ -1395,7 +1628,7 @@ export async function removeUploadedBook(
       throw new Error(formatSupabaseError(error, 'Không thể xóa đầu sách trên Supabase.'));
     }
 
-    return await fetchAllBooksFromSupabaseRows();
+    return await fetchAllBooksFromSupabaseRows({ seedIfEmpty: false });
   }
 
   const current = getUploadedBooks();

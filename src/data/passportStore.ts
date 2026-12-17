@@ -647,6 +647,26 @@ export function getAllBooks(): BookRecord[] {
   return readStorage<BookRecord[]>(STORAGE_KEY_BOOKS, buildSeedBooks);
 }
 
+export function getBooksForCitizen(citizenId: string): BookRecord[] {
+  const normalized = normalizeCitizenId(citizenId);
+  return getAllBooks()
+    .filter((b) => normalizeCitizenId(b.citizenId) === normalized)
+    .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+}
+
+export function replaceRemoteCitizenBooks(citizenId: string, remoteBooks: BookRecord[]): BookRecord[] {
+  const normalized = normalizeCitizenId(citizenId);
+  const otherBooks = getAllBooks().filter((b) => normalizeCitizenId(b.citizenId) !== normalized);
+  const cleanedRemote = remoteBooks
+    .filter((b) => b && typeof b.id === 'string' && typeof b.title === 'string')
+    .map((b) => ({ ...b, citizenId: normalized }));
+  const merged = [...cleanedRemote, ...otherBooks].sort(
+    (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+  );
+  writeStorage(STORAGE_KEY_BOOKS, merged);
+  return merged;
+}
+
 export function getSchoolRoster(): SchoolRosterStudent[] {
   return readStorage<SchoolRosterStudent[]>(STORAGE_KEY_ROSTER, buildSeedRoster);
 }

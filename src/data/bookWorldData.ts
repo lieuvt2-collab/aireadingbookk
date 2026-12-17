@@ -258,6 +258,20 @@ export function getFavoriteBookIds(citizenId: string): string[] {
   }
 }
 
+export function setFavoriteBookIds(citizenId: string, bookIds: string[]): string[] {
+  const key = citizenId.trim().toUpperCase();
+  const unique = Array.from(new Set(bookIds.map(String).filter(Boolean)));
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_FAVORITES);
+    const map: Record<string, string[]> = raw ? JSON.parse(raw) : {};
+    map[key] = unique;
+    window.localStorage.setItem(STORAGE_KEY_FAVORITES, JSON.stringify(map));
+    return unique;
+  } catch {
+    return unique;
+  }
+}
+
 export function toggleFavoriteBook(citizenId: string, bookId: string): string[] {
   const key = citizenId.trim().toUpperCase();
   try {

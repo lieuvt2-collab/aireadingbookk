@@ -22,6 +22,7 @@ import {
   Link2,
   Loader2,
   Mail,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
@@ -85,11 +86,17 @@ import {
   syncLocalBooksToServer,
   updateUploadedBookContent,
   updateUploadedBookCover,
+  updateUploadedBookDetails,
   updateUploadedBookShelf,
   uploadBookToLibrary,
   type ExtractedPdfBookInput,
   type UploadedBookMeta,
 } from '../data/bookFileStorage';
+import {
+  deleteUserProgressFromSupabase,
+  syncAllUsersProgressFromSupabase,
+  syncUserProgressToSupabase,
+} from '../data/userProgressSync';
 import {
   downloadRankingReportXlsx,
   downloadStudentsTemplateXlsx,
@@ -223,6 +230,19 @@ export function AdminModal({
   const [aiCoverSearching, setAiCoverSearching] = useState(false);
   const [aiRowCoverBookId, setAiRowCoverBookId] = useState<string | null>(null);
 
+  // Edit existing book details modal state
+  const [editBookTarget, setEditBookTarget] = useState<UploadedBookMeta | null>(null);
+  const [editBookShelf, setEditBookShelf] = useState<BookShelfId>('thieu-nhi');
+  const [editBookTitle, setEditBookTitle] = useState('');
+  const [editBookAuthor, setEditBookAuthor] = useState('');
+  const [editBookPublisher, setEditBookPublisher] = useState('');
+  const [editBookYear, setEditBookYear] = useState('');
+  const [editBookPages, setEditBookPages] = useState('');
+  const [editBookGenre, setEditBookGenre] = useState('');
+  const [editBookDesc, setEditBookDesc] = useState('');
+  const [editBookBusy, setEditBookBusy] = useState(false);
+  const [editBookErr, setEditBookErr] = useState<string | null>(null);
+
   // Server-verified Admin Bearer session (held strictly in React memory, never in browser storage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
@@ -299,7 +319,11 @@ export function AdminModal({
       if (!cancelled) setUploadedLibraryBooks(serverBooks);
     });
 
-    void Promise.all([syncRosterFromServer(), syncBooksFromServer()]).then(() => {
+    void Promise.all([
+      syncAllUsersProgressFromSupabase(),
+      syncRosterFromServer(),
+      syncBooksFromServer(),
+    ]).then(() => {
       if (!cancelled) {
         setRefreshTick((t) => t + 1);
       }
@@ -564,6 +588,7 @@ export function AdminModal({
 
   const handleReload = () => {
     void Promise.all([
+      syncAllUsersProgressFromSupabase(),
       syncRosterFromServer(),
       syncBooksFromServer(),
       fetchLibraryBooksFromServer().then((srv) => setUploadedLibraryBooks(srv)),
@@ -577,8 +602,12 @@ export function AdminModal({
   const handleReviewBook = async (bookId: string, decision: BookApprovalStatus) => {
     setReviewBusyId(bookId);
     try {
+      const targetBook = books.find((b) => b.id === bookId);
       const note = reviewNotes[bookId] ?? '';
       await reviewBookSubmission(bookId, decision, note, adminToken);
+      if (targetBook) {
+        await syncUserProgressToSupabase(targetBook.citizenId);
+      }
       setReviewNotes((prev) => {
         const next = { ...prev };
         delete next[bookId];
@@ -603,7 +632,11 @@ export function AdminModal({
   const handleApproveAllPending = async () => {
     setReviewBusyId('ALL');
     try {
+      const pendingCitizenIds = Array.from(
+        new Set(pendingBookItems.map((b) => normalizeCitizenId(b.citizenId)))
+      );
       const count = await approveAllPendingBooks(adminToken);
+      await Promise.all(pendingCitizenIds.map((cid) => syncUserProgressToSupabase(cid)));
       setRefreshTick((t) => t + 1);
       onDataUpdated();
       flashBanner(
@@ -619,7 +652,11 @@ export function AdminModal({
   const handleDeleteBookSubmission = async (bookId: string) => {
     setReviewBusyId(bookId);
     try {
+      const targetBook = books.find((b) => b.id === bookId);
       await deleteBookRecord(bookId, adminToken);
+      if (targetBook) {
+        await syncUserProgressToSupabase(targetBook.citizenId);
+      }
       setRefreshTick((t) => t + 1);
       onDataUpdated();
       flashBanner('Đã xóa bản ghi sách khỏi hệ thống.');
@@ -767,14 +804,16 @@ export function AdminModal({
   };
 
   const handleRemoveRoster = (id: string) => {
-    void deleteStudentEverywhere(id, adminToken).then(() => {
+    void deleteStudentEverywhere(id, adminToken).then(async () => {
+      await deleteUserProgressFromSupabase(id);
       setRefreshTick((t) => t + 1);
       onDataUpdated();
     });
   };
 
   const handleDeleteCitizen = (id: string) => {
-    void deleteStudentEverywhere(id, adminToken).then(() => {
+    void deleteStudentEverywhere(id, adminToken).then(async () => {
+      await deleteUserProgressFromSupabase(id);
       setConfirmDeleteId(null);
       setRefreshTick((t) => t + 1);
       onDataUpdated();
@@ -815,10 +854,6 @@ export function AdminModal({
   const executeSinglePdfUpload = async (targetShelf: BookShelfId) => {
     setAdminUploadErr(null);
     setAdminUploadMsg(null);
-    if (!adminBookFile) {
-      setAdminUploadErr('Vui lòng chọn tệp sách định dạng PDF (.pdf).');
-      return;
-    }
     if (!adminBookTitle.trim()) {
       setAdminUploadErr('Vui lòng nhập tên cuốn sách.');
       return;
@@ -833,7 +868,7 @@ export function AdminModal({
         publisher: adminBookPublisher,
         year: adminBookYear,
         pages: adminBookPages,
-        genre: adminBookGenre || 'Tài liệu PDF',
+        genre: adminBookGenre || (adminBookFile ? 'Tài liệu PDF' : 'Tài liệu đọc sách'),
         shortDesc: adminBookDesc,
         coverImageUrl: adminBookCover,
         uploadedBy: `Admin (${sessionEmail || 'Quản trị viên'})`,
@@ -852,9 +887,9 @@ export function AdminModal({
       if (adminBookFileRef.current) adminBookFileRef.current.value = '';
       if (adminBookCoverRef.current) adminBookCoverRef.current.value = '';
       const shelfName = BOOK_SHELVES.find((s) => s.id === targetShelf)?.shortTitle ?? 'Thư viện';
-      setAdminUploadMsg(`Đã tải tệp sách PDF vào danh mục "${shelfName}" thành công!`);
+      setAdminUploadMsg(`Đã thêm sách vào danh mục "${shelfName}" thành công!`);
     } catch (err) {
-      setAdminUploadErr(err instanceof Error ? err.message : 'Không thể tải tệp sách PDF.');
+      setAdminUploadErr(err instanceof Error ? err.message : 'Không thể lưu sách lên thư viện.');
     } finally {
       setAdminUploadBusy(false);
     }
@@ -864,10 +899,6 @@ export function AdminModal({
     e.preventDefault();
     setAdminUploadErr(null);
     setAdminUploadMsg(null);
-    if (!adminBookFile) {
-      setAdminUploadErr('Vui lòng chọn tệp sách định dạng PDF (.pdf).');
-      return;
-    }
     if (!adminBookTitle.trim()) {
       setAdminUploadErr('Vui lòng nhập tên cuốn sách.');
       return;
@@ -877,6 +908,49 @@ export function AdminModal({
       return;
     }
     await executeSinglePdfUpload(adminUploadShelf);
+  };
+
+  const handleOpenEditBookModal = (book: UploadedBookMeta) => {
+    setEditBookTarget(book);
+    setEditBookShelf(book.shelfIds[0] ?? 'thieu-nhi');
+    setEditBookTitle(book.title);
+    setEditBookAuthor(book.author);
+    setEditBookPublisher(book.publisher ?? '');
+    setEditBookYear(book.year ?? '');
+    setEditBookPages(book.pagesLabel || (book.pages ? String(book.pages) : ''));
+    setEditBookGenre(book.genre ?? '');
+    setEditBookDesc(book.fullSummary || book.shortDesc || '');
+    setEditBookErr(null);
+  };
+
+  const handleSaveEditBookDetails = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editBookTarget) return;
+    setEditBookErr(null);
+    setEditBookBusy(true);
+    try {
+      const next = await updateUploadedBookDetails(
+        editBookTarget.id,
+        {
+          shelfId: editBookShelf,
+          title: editBookTitle,
+          author: editBookAuthor,
+          publisher: editBookPublisher,
+          year: editBookYear,
+          pages: editBookPages,
+          genre: editBookGenre,
+          shortDesc: editBookDesc,
+        },
+        adminToken
+      );
+      setUploadedLibraryBooks(next);
+      setEditBookTarget(null);
+      flashBanner(`Đã cập nhật thông tin sách "${editBookTitle.trim()}" trên Supabase!`);
+    } catch (err) {
+      setEditBookErr(err instanceof Error ? err.message : 'Không thể cập nhật thông tin sách.');
+    } finally {
+      setEditBookBusy(false);
+    }
   };
 
   const handleAdminImportPdfCatalog = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -2647,7 +2721,7 @@ export function AdminModal({
                       disabled={adminUploadBusy}
                       className="px-4 py-2 rounded-lg bg-[#1D3E8A] hover:bg-[#152F6E] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
                     >
-                      {adminUploadBusy ? 'Đang xử lý PDF...' : 'Đẩy PDF lên Book World'}
+                      {adminUploadBusy ? 'Đang lưu sách...' : 'Thêm sách lên Book World'}
                     </button>
                   </div>
 
@@ -2751,6 +2825,15 @@ export function AdminModal({
                             </button>
                             <button
                               type="button"
+                              onClick={() => handleOpenEditBookModal(b)}
+                              title="Chỉnh sửa tên sách, tác giả, thể loại và tóm tắt"
+                              className="px-2.5 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[#1D3E8A] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Sửa</span>
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => void handleAdminRemoveUploadedBook(b.id)}
                               aria-label={`Gỡ sách ${b.title}`}
                               className="p-1.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
@@ -2761,6 +2844,148 @@ export function AdminModal({
                         </div>
                       );
                     })}
+                  </div>
+                )}
+
+                {/* Modal: Edit Book Details */}
+                {editBookTarget && (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Chỉnh sửa thông tin sách"
+                    className="fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+                  >
+                    <form
+                      onSubmit={(e) => void handleSaveEditBookDetails(e)}
+                      className="bg-white w-full max-w-xl rounded-2xl border-2 border-[#BFDBFE] shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                            CHỈNH SỬA THÔNG TIN SÁCH
+                          </p>
+                          <h3 className="font-display text-lg font-extrabold text-[#0F244D] mt-0.5 truncate">
+                            {editBookTarget.title}
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setEditBookTarget(null)}
+                          aria-label="Đóng cửa sổ sửa sách"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                        >
+                          <X className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">Tủ sách *</label>
+                          <select
+                            value={editBookShelf}
+                            onChange={(e) => setEditBookShelf(e.target.value as BookShelfId)}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold"
+                          >
+                            {BOOK_SHELVES.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                0{s.order}. {s.title}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">Tên sách *</label>
+                          <input
+                            type="text"
+                            required
+                            value={editBookTitle}
+                            onChange={(e) => setEditBookTitle(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">Tác giả</label>
+                          <input
+                            type="text"
+                            value={editBookAuthor}
+                            onChange={(e) => setEditBookAuthor(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">Nhà xuất bản</label>
+                          <input
+                            type="text"
+                            value={editBookPublisher}
+                            onChange={(e) => setEditBookPublisher(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">Thể loại</label>
+                          <input
+                            type="text"
+                            value={editBookGenre}
+                            onChange={(e) => setEditBookGenre(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block font-bold text-slate-700 mb-1">Năm XB</label>
+                            <input
+                              type="text"
+                              value={editBookYear}
+                              onChange={(e) => setEditBookYear(e.target.value)}
+                              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block font-bold text-slate-700 mb-1">Số trang</label>
+                            <input
+                              type="text"
+                              value={editBookPages}
+                              onChange={(e) => setEditBookPages(e.target.value)}
+                              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-xs">
+                        <label className="block font-bold text-slate-700 mb-1">Mô tả / Tóm tắt nội dung</label>
+                        <textarea
+                          rows={4}
+                          value={editBookDesc}
+                          onChange={(e) => setEditBookDesc(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white leading-relaxed"
+                        />
+                      </div>
+
+                      {editBookErr && (
+                        <p className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-800">
+                          {editBookErr}
+                        </p>
+                      )}
+
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setEditBookTarget(null)}
+                          className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+                        >
+                          Hủy
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={editBookBusy}
+                          className="px-4 py-2 rounded-xl bg-[#1D3E8A] hover:bg-[#152F6E] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {editBookBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                          <span>Lưu thay đổi</span>
+                        </button>
+                      </div>
+                    </form>
                   </div>
                 )}
 

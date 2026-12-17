@@ -59,6 +59,12 @@ import {
   buildBookGameThemeTitle,
   inferChallengeMotif,
 } from '../data/bookSceneArtwork';
+import {
+  loadUserProgressFromSupabase,
+  readLocalMiniGameProgress,
+  syncUserProgressToSupabase,
+  writeLocalMiniGameProgress,
+} from '../data/userProgressSync';
 
 const MINIGAME_HERO_IMG = '/src/assets/images/minigame_island_hero_1796890661485.jpg';
 const MEMORY_COVER_IMG = '/src/assets/images/minigame_memory_art_1796891675167.jpg';
@@ -178,34 +184,29 @@ const DEFAULT_RECORD: MiniGameRecord = {
   bookCompletions: [],
 };
 
-function getStorageKey(citizenId: string): string {
-  return `hcds_minigame_record_v1_${citizenId.toUpperCase()}`;
-}
-
 function loadMiniGameRecord(citizenId: string): MiniGameRecord {
-  try {
-    const raw = window.localStorage.getItem(getStorageKey(citizenId));
-    if (!raw) return DEFAULT_RECORD;
-    const parsed = JSON.parse(raw) as Partial<MiniGameRecord>;
-    return {
-      totalStars: Number(parsed.totalStars) || 0,
-      memoryBestScore: Number(parsed.memoryBestScore) || 0,
-      cluesBestScore: Number(parsed.cluesBestScore) || 0,
-      treasureBestScore: Number(parsed.treasureBestScore) || 0,
-      gamesPlayed: Number(parsed.gamesPlayed) || 0,
-      bookCompletions: Array.isArray(parsed.bookCompletions) ? parsed.bookCompletions : [],
-    };
-  } catch {
-    return DEFAULT_RECORD;
-  }
+  return readLocalMiniGameProgress(citizenId);
 }
 
 function saveMiniGameRecord(citizenId: string, record: MiniGameRecord) {
-  try {
-    window.localStorage.setItem(getStorageKey(citizenId), JSON.stringify(record));
-  } catch {
-    // ignore
-  }
+  const normalized: MiniGameRecord = {
+    totalStars: Number(record.totalStars) || 0,
+    memoryBestScore: Number(record.memoryBestScore) || 0,
+    cluesBestScore: Number(record.cluesBestScore) || 0,
+    treasureBestScore: Number(record.treasureBestScore) || 0,
+    gamesPlayed: Number(record.gamesPlayed) || 0,
+    bookCompletions: Array.isArray(record.bookCompletions) ? record.bookCompletions : [],
+  };
+  writeLocalMiniGameProgress(citizenId, {
+    ...normalized,
+    bookCompletions: normalized.bookCompletions ?? [],
+  });
+  void syncUserProgressToSupabase(citizenId, {
+    miniGameProgress: {
+      ...normalized,
+      bookCompletions: normalized.bookCompletions ?? [],
+    },
+  });
 }
 
 function playGameTone(type: 'flip' | 'match' | 'wrong' | 'win', muted: boolean) {
@@ -563,8 +564,26 @@ export function MiniGameView({
   const [cardImgFailed, setCardImgFailed] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
+    let active = true;
+    const normalizedId = citizen.citizenId.trim().toUpperCase();
     setRecord(loadMiniGameRecord(citizen.citizenId));
     setActiveGame(null);
+    void loadUserProgressFromSupabase(citizen.citizenId).then(() => {
+      if (active) {
+        setRecord(loadMiniGameRecord(citizen.citizenId));
+      }
+    });
+    const onSynced = (e: Event) => {
+      const detail = (e as CustomEvent<{ userId?: string }>).detail;
+      if (!detail?.userId || detail.userId === normalizedId) {
+        setRecord(loadMiniGameRecord(citizen.citizenId));
+      }
+    };
+    window.addEventListener('hcds-user-progress-synced', onSynced);
+    return () => {
+      active = false;
+      window.removeEventListener('hcds-user-progress-synced', onSynced);
+    };
   }, [citizen.citizenId]);
 
   const commitGameResult = useCallback(

@@ -36,7 +36,12 @@ import {
   fetchOnlineBookDataClient,
   normalizeBookLookupText,
 } from './data/onlineBookClient';
-import { getUploadedBooks } from './data/bookFileStorage';
+import { fetchLibraryBooksFromServer, getUploadedBooks } from './data/bookFileStorage';
+import {
+  loadUserProgressFromSupabase,
+  syncAllUsersProgressFromSupabase,
+  syncUserProgressToSupabase,
+} from './data/userProgressSync';
 
 type ActiveScreen = 'login' | 'dashboard' | 'quiz';
 
@@ -104,11 +109,16 @@ export default function App() {
     [citizen?.citizenId, refreshGlobalAggregates]
   );
 
-  // Always open on the Login page first, sync server roster & book approvals, and start gentle reading ambiance
+  // Always open on the Login page first, sync Supabase books, user progress, roster & approvals, and start gentle reading ambiance
   useEffect(() => {
     refreshGlobalAggregates();
     ambientMusic.initAutoplay();
-    void Promise.all([syncRosterFromServer(), syncBooksFromServer()]).then(() => {
+    void Promise.all([
+      fetchLibraryBooksFromServer(),
+      syncAllUsersProgressFromSupabase(),
+      syncRosterFromServer(),
+      syncBooksFromServer(),
+    ]).then(() => {
       refreshGlobalAggregates();
     });
   }, [refreshGlobalAggregates]);
@@ -125,6 +135,10 @@ export default function App() {
     setScreen('dashboard');
     refreshGlobalAggregates();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    void loadUserProgressFromSupabase(payload.citizen.citizenId).then(() => {
+      refreshActiveCitizen(payload.citizen.citizenId);
+    });
   };
 
   const handleLogout = () => {
@@ -287,6 +301,7 @@ export default function App() {
       // Record as pending Admin approval so student cannot inflate book counts before review
       recordConfirmedBook(citizen.citizenId, activeDraft, result);
       refreshActiveCitizen(citizen.citizenId);
+      void syncUserProgressToSupabase(citizen.citizenId);
     },
     [citizen, activeDraft, refreshActiveCitizen]
   );

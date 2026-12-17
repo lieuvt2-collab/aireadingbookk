@@ -48,6 +48,10 @@ import {
   loadCoverBlobObjectUrl,
   type UploadedBookMeta,
 } from '../data/bookFileStorage';
+import {
+  loadUserProgressFromSupabase,
+  syncUserProgressToSupabase,
+} from '../data/userProgressSync';
 
 const FANTASY_HERO_BG = '/src/assets/images/shelf_kinh_dien_1796872981730.jpg';
 
@@ -285,6 +289,28 @@ export function BookWorldView({
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const normalizedId = citizen.citizenId.trim().toUpperCase();
+    setFavoriteIds(getFavoriteBookIds(citizen.citizenId));
+    void loadUserProgressFromSupabase(citizen.citizenId).then(() => {
+      if (active) {
+        setFavoriteIds(getFavoriteBookIds(citizen.citizenId));
+      }
+    });
+    const onSynced = (e: Event) => {
+      const detail = (e as CustomEvent<{ userId?: string }>).detail;
+      if (!detail?.userId || detail.userId === normalizedId) {
+        setFavoriteIds(getFavoriteBookIds(citizen.citizenId));
+      }
+    };
+    window.addEventListener('hcds-user-progress-synced', onSynced);
+    return () => {
+      active = false;
+      window.removeEventListener('hcds-user-progress-synced', onSynced);
+    };
+  }, [citizen.citizenId]);
+
   // READ - SHARE - INSPIRE composer state
   const [postFilter, setPostFilter] = useState<'all' | InspirePostCategory>('all');
   const [composerOpen, setComposerOpen] = useState(false);
@@ -317,6 +343,7 @@ export function BookWorldView({
   const handleToggleFavorite = (bookId: string) => {
     const next = toggleFavoriteBook(citizen.citizenId, bookId);
     setFavoriteIds(next);
+    void syncUserProgressToSupabase(citizen.citizenId, { favoriteBookIds: next });
   };
 
   const handleOpenUploadedFile = async (book: UploadedBookMeta, mode: 'read' | 'download') => {
