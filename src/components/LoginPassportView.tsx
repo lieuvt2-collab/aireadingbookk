@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowRight,
   BookOpenCheck,
+  CheckCircle2,
   Mail,
   Shield,
   Trophy,
@@ -24,13 +25,19 @@ import {
 import {
   BOY_READER_PORTRAIT,
   GIRL_READER_PORTRAIT,
+  getCitizenBundle,
   getCurrentSchoolYear,
   getHeroBannerForGender,
   inferGenderFromName,
   loginCitizenAsync,
   registerCitizenAsync,
+  saveCitizenSessionCache,
+  saveSessionCitizenId,
 } from '../data/passportStore';
-import { syncUserProgressToSupabase } from '../data/userProgressSync';
+import {
+  loadUserProgressFromSupabase,
+  syncUserProgressToSupabaseStrict,
+} from '../data/userProgressSync';
 import { LeaderboardCard } from './LeaderboardCard';
 import { STAGE_BADGES } from './AchievementsView';
 import { MusicToggleButton } from './MusicToggleButton';
@@ -53,12 +60,16 @@ interface LoginPassportViewProps {
   leaderboardData: LeaderboardData;
   hasActiveAdminSession?: boolean;
   onOpenAdmin: () => void;
+  onRefreshLeaderboard?: () => void;
   onAdminLoginSuccess: (session: AdminLoginSessionPayload) => void;
-  onLoginSuccess: (payload: {
-    citizen: CitizenProfile;
-    stats: CitizenStats;
-    books: BookRecord[];
-  }) => void;
+  onLoginSuccess: (
+    payload: {
+      citizen: CitizenProfile;
+      stats: CitizenStats;
+      books: BookRecord[];
+    },
+    welcomeToast?: string
+  ) => void;
 }
 
 function LoginGoldenBookCrest() {
@@ -69,6 +80,7 @@ export function LoginPassportView({
   leaderboardData,
   hasActiveAdminSession = false,
   onOpenAdmin,
+  onRefreshLeaderboard,
   onAdminLoginSuccess,
   onLoginSuccess,
 }: LoginPassportViewProps) {
@@ -88,6 +100,7 @@ export function LoginPassportView({
   const [gender, setGender] = useState<StudentGender>('male');
   const [genderTouched, setGenderTouched] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   // Inline Admin Gmail login & registration (same login card as students)
@@ -137,6 +150,7 @@ export function LoginPassportView({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setSuccessMsg(null);
     setAdminNotRegisteredEmail(null);
 
     if (mode === 'admin') {
@@ -187,11 +201,28 @@ export function LoginPassportView({
           favoriteGenre,
           gender,
         });
-        await syncUserProgressToSupabase(res.citizen.citizenId);
-        onLoginSuccess(res);
+        try {
+          await syncUserProgressToSupabaseStrict(res.citizen.citizenId, {
+            readingHistory: res.books,
+            fullName: res.citizen.fullName,
+            className: res.citizen.className,
+          });
+        } catch (syncErr) {
+          saveSessionCitizenId(null);
+          throw syncErr;
+        }
+        saveSessionCitizenId(res.citizen.citizenId);
+        saveCitizenSessionCache(res.citizen, res.books);
+        setSuccessMsg('Đã đăng ký Hộ chiếu mới và lưu lên Supabase thành công!');
+        onLoginSuccess(res, 'Đã đăng ký Hộ chiếu mới và lưu dữ liệu lên Supabase thành công!');
       } else {
         const res = await loginCitizenAsync(fullName, citizenId, className);
-        onLoginSuccess(res);
+        await loadUserProgressFromSupabase(res.citizen.citizenId);
+        const hydrated = getCitizenBundle(res.citizen.citizenId) ?? res;
+        saveSessionCitizenId(hydrated.citizen.citizenId);
+        saveCitizenSessionCache(hydrated.citizen, hydrated.books);
+        setSuccessMsg('Đăng nhập và đồng bộ dữ liệu từ Supabase thành công!');
+        onLoginSuccess(hydrated, 'Đăng nhập và tải tiến độ đọc sách từ Supabase thành công!');
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Có lỗi xảy ra khi đăng nhập.');
@@ -230,6 +261,7 @@ export function LoginPassportView({
             </a>
             <a
               href="#top-readers"
+              onClick={() => onRefreshLeaderboard?.()}
               className="hover:text-[#FFE57F] transition-colors whitespace-nowrap shrink-0"
             >
               Top 5 Reader
@@ -412,6 +444,7 @@ export function LoginPassportView({
                       onClick={() => {
                         setMode('login');
                         setErrorMsg(null);
+                        setSuccessMsg(null);
                       }}
                       className={`min-h-[44px] px-2 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-extrabold transition-all whitespace-nowrap cursor-pointer ${
                         mode === 'login'
@@ -428,6 +461,7 @@ export function LoginPassportView({
                       onClick={() => {
                         setMode('register');
                         setErrorMsg(null);
+                        setSuccessMsg(null);
                       }}
                       className={`min-h-[44px] px-2 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-extrabold transition-all whitespace-nowrap cursor-pointer ${
                         mode === 'register'
@@ -444,6 +478,7 @@ export function LoginPassportView({
                       onClick={() => {
                         setMode('admin');
                         setErrorMsg(null);
+                        setSuccessMsg(null);
                       }}
                       className={`min-h-[44px] px-2 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-extrabold transition-all whitespace-nowrap inline-flex items-center justify-center gap-1 cursor-pointer ${
                         mode === 'admin'
@@ -455,6 +490,16 @@ export function LoginPassportView({
                       <span>Quản trị</span>
                     </button>
                   </div>
+
+                  {successMsg && (
+                    <div
+                      role="status"
+                      className="rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800 font-semibold flex items-start gap-2"
+                    >
+                      <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                      <span>{successMsg}</span>
+                    </div>
+                  )}
 
                   {errorMsg && (
                     <div
@@ -897,6 +942,7 @@ export function LoginPassportView({
             type="button"
             onClick={() => {
               setMobileSection('top5');
+              onRefreshLeaderboard?.();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             aria-current={mobileSection === 'top5' ? 'page' : undefined}

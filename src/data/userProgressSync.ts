@@ -3,15 +3,23 @@ import { getUploadedBooks } from './bookFileStorage';
 import { getFavoriteBookIds, setFavoriteBookIds } from './bookWorldData';
 import {
   computeTrophyProgress,
+  ensureCitizenExistsFromRemoteProgress,
   getAllCitizens,
   getBooksForCitizen,
   isBookApproved,
   normalizeCitizenId,
   replaceRemoteCitizenBooks,
+  saveCitizenSessionCache,
 } from './passportStore';
-import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient';
+import {
+  formatSupabaseError,
+  getSupabaseClient,
+  isSupabaseConfigured,
+  requireSupabaseClient,
+} from './supabaseClient';
 
 const SUPABASE_USER_READING_DATA_TABLE = 'user_reading_data';
+const USER_PROGRESS_CACHE_PREFIX = 'arp_user_progress_v1_';
 
 export interface UserGameCompletion {
   bookTitle: string;
@@ -83,8 +91,56 @@ const STAGE_MILESTONES = [
 const memoryMiniGameByUser = new Map<string, UserMiniGameProgress>();
 const memoryBadgesByUser = new Map<string, UserBadgesSnapshot>();
 
+function saveUserProgressToLocalStorage(
+  userId: string,
+  payload: {
+    favoriteBookIds: string[];
+    miniGameProgress: UserMiniGameProgress;
+    badges: UserBadgesSnapshot;
+  }
+): void {
+  const key = normalizeCitizenId(userId);
+  if (!key || typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      `${USER_PROGRESS_CACHE_PREFIX}${key}`,
+      JSON.stringify(payload)
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function loadUserProgressFromLocalStorage(userId: string): {
+  favoriteBookIds?: string[];
+  miniGameProgress?: UserMiniGameProgress;
+  badges?: UserBadgesSnapshot;
+} | null {
+  const key = normalizeCitizenId(userId);
+  if (!key || typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(`${USER_PROGRESS_CACHE_PREFIX}${key}`);
+    if (!raw) return null;
+    return JSON.parse(raw) as {
+      favoriteBookIds?: string[];
+      miniGameProgress?: UserMiniGameProgress;
+      badges?: UserBadgesSnapshot;
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function getCachedUserBadgesSnapshot(userId: string): UserBadgesSnapshot | null {
-  return memoryBadgesByUser.get(normalizeCitizenId(userId)) ?? null;
+  const key = normalizeCitizenId(userId);
+  const mem = memoryBadgesByUser.get(key);
+  if (mem) return mem;
+  const cached = loadUserProgressFromLocalStorage(key);
+  if (cached?.badges) {
+    memoryBadgesByUser.set(key, cached.badges);
+    return cached.badges;
+  }
+  return null;
 }
 
 async function resolveTargetUserId(explicitUserId?: string): Promise<string> {
@@ -102,7 +158,14 @@ async function resolveTargetUserId(explicitUserId?: string): Promise<string> {
 
 export function readLocalMiniGameProgress(userId: string): UserMiniGameProgress {
   const key = normalizeCitizenId(userId);
-  const existing = memoryMiniGameByUser.get(key);
+  let existing = memoryMiniGameByUser.get(key);
+  if (!existing) {
+    const cached = loadUserProgressFromLocalStorage(key);
+    if (cached?.miniGameProgress) {
+      existing = cached.miniGameProgress;
+      memoryMiniGameByUser.set(key, existing);
+    }
+  }
   if (!existing) {
     return { ...DEFAULT_MINIGAME_PROGRESS, bookCompletions: [] };
   }
@@ -122,13 +185,19 @@ export function writeLocalMiniGameProgress(
 ): void {
   const key = normalizeCitizenId(userId);
   if (!key) return;
-  memoryMiniGameByUser.set(key, {
+  const normalizedProgress: UserMiniGameProgress = {
     totalStars: Number(progress.totalStars) || 0,
     memoryBestScore: Number(progress.memoryBestScore) || 0,
     cluesBestScore: Number(progress.cluesBestScore) || 0,
     treasureBestScore: Number(progress.treasureBestScore) || 0,
     gamesPlayed: Number(progress.gamesPlayed) || 0,
     bookCompletions: Array.isArray(progress.bookCompletions) ? [...progress.bookCompletions] : [],
+  };
+  memoryMiniGameByUser.set(key, normalizedProgress);
+  saveUserProgressToLocalStorage(key, {
+    favoriteBookIds: getFavoriteBookIds(key),
+    miniGameProgress: normalizedProgress,
+    badges: memoryBadgesByUser.get(key) ?? computeUserBadgesSnapshot(getBooksForCitizen(key)),
   });
 }
 
@@ -226,14 +295,27 @@ function buildUserBookListSnapshot(
   return Array.from(byTitleKey.values());
 }
 
+function parseJsonArrayIfNeeded(raw: unknown): unknown[] {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 function mergeHistoryAndCheckins(
   readingHistory: unknown,
   checkins: unknown
 ): BookRecord[] {
   const byId = new Map<string, BookRecord>();
   const addRecords = (list: unknown) => {
-    if (!Array.isArray(list)) return;
-    for (const item of list) {
+    const arr = parseJsonArrayIfNeeded(list);
+    for (const item of arr) {
       if (!item || typeof item !== 'object') continue;
       const rec = item as BookRecord;
       if (typeof rec.id !== 'string' || typeof rec.title !== 'string') continue;
@@ -269,24 +351,20 @@ function normalizeRemoteGameProgress(
   };
 }
 
-/**
- * Push a user's book list, reading history, check-ins, favorite books, points, minigame stats, and badges directly to `user_reading_data`.
- */
-export async function syncUserProgressToSupabase(
-  userId: string,
+function escapeLikePattern(value: string): string {
+  return value.replace(/[%_\\]/g, '\\$&');
+}
+
+function buildUserProgressRow(
+  normalizedId: string,
   overrides?: {
     readingHistory?: BookRecord[];
     favoriteBookIds?: string[];
     miniGameProgress?: UserMiniGameProgress;
+    fullName?: string;
+    className?: string;
   }
-): Promise<void> {
-  if (!isSupabaseConfigured()) return;
-  const supabase = getSupabaseClient();
-  if (!supabase) return;
-
-  const normalizedId = await resolveTargetUserId(userId);
-  if (!normalizedId) return;
-
+): UserReadingDataRow {
   const citizen = getAllCitizens().find(
     (c) => normalizeCitizenId(c.citizenId) === normalizedId
   );
@@ -300,10 +378,16 @@ export async function syncUserProgressToSupabase(
   const points = computeUserPoints(readingHistory, miniGameProgress);
   memoryBadgesByUser.set(normalizedId, badges);
 
-  const row: UserReadingDataRow = {
+  saveUserProgressToLocalStorage(normalizedId, {
+    favoriteBookIds,
+    miniGameProgress,
+    badges,
+  });
+
+  return {
     user_id: normalizedId,
-    full_name: citizen?.fullName ?? '',
-    class_name: citizen?.className ?? '',
+    full_name: overrides?.fullName ?? citizen?.fullName ?? '',
+    class_name: overrides?.className ?? citizen?.className ?? '',
     book_list: bookList,
     reading_history: readingHistory,
     checkins: readingHistory,
@@ -314,7 +398,63 @@ export async function syncUserProgressToSupabase(
     badges,
     updated_at: new Date().toISOString(),
   };
+}
 
+/**
+ * Strict upsert to `user_reading_data` on Supabase — throws detailed Vietnamese error if Supabase rejects the write.
+ */
+export async function syncUserProgressToSupabaseStrict(
+  userId: string,
+  overrides?: {
+    readingHistory?: BookRecord[];
+    favoriteBookIds?: string[];
+    miniGameProgress?: UserMiniGameProgress;
+    fullName?: string;
+    className?: string;
+  }
+): Promise<void> {
+  if (!isSupabaseConfigured()) return;
+  const supabase = requireSupabaseClient();
+  const normalizedId = await resolveTargetUserId(userId);
+  if (!normalizedId) {
+    throw new Error('Mã ID học sinh không hợp lệ để lưu lên Supabase.');
+  }
+
+  const row = buildUserProgressRow(normalizedId, overrides);
+  const { error } = await supabase
+    .from(SUPABASE_USER_READING_DATA_TABLE)
+    .upsert(row, { onConflict: 'user_id' })
+    .select('user_id')
+    .single();
+
+  if (error) {
+    throw new Error(
+      formatSupabaseError(error, 'Supabase từ chối lưu tiến độ học sinh')
+    );
+  }
+}
+
+/**
+ * Push a user's book list, reading history, check-ins, favorite books, points, minigame stats, and badges directly to `user_reading_data`.
+ */
+export async function syncUserProgressToSupabase(
+  userId: string,
+  overrides?: {
+    readingHistory?: BookRecord[];
+    favoriteBookIds?: string[];
+    miniGameProgress?: UserMiniGameProgress;
+    fullName?: string;
+    className?: string;
+  }
+): Promise<void> {
+  if (!isSupabaseConfigured()) return;
+  const supabase = getSupabaseClient();
+  if (!supabase) return;
+
+  const normalizedId = await resolveTargetUserId(userId);
+  if (!normalizedId) return;
+
+  const row = buildUserProgressRow(normalizedId, overrides);
   await supabase
     .from(SUPABASE_USER_READING_DATA_TABLE)
     .upsert(row, { onConflict: 'user_id' })
@@ -322,7 +462,7 @@ export async function syncUserProgressToSupabase(
 }
 
 /**
- * Load a single user's reading data from Supabase `user_reading_data` and hydrate in-memory stores.
+ * Load a single user's reading data from Supabase `user_reading_data` (case-insensitive & whitespace-safe) and hydrate memory + localStorage.
  * If the user does not yet have a row on Supabase, seeds their current progress onto `user_reading_data`.
  */
 export async function loadUserProgressFromSupabase(userId: string): Promise<boolean> {
@@ -334,49 +474,75 @@ export async function loadUserProgressFromSupabase(userId: string): Promise<bool
   if (!normalizedId) return false;
 
   try {
+    const escapedPattern = `%${escapeLikePattern(normalizedId)}%`;
     const { data, error } = await supabase
       .from(SUPABASE_USER_READING_DATA_TABLE)
       .select('*')
-      .eq('user_id', normalizedId)
-      .maybeSingle();
+      .ilike('user_id', escapedPattern)
+      .limit(25);
 
     if (error) return false;
 
-    if (!data) {
+    const matchedRow = ((data ?? []) as Array<Partial<UserReadingDataRow>>).find(
+      (r) => normalizeCitizenId(String(r.user_id ?? '')) === normalizedId
+    );
+
+    if (!matchedRow) {
       await syncUserProgressToSupabase(normalizedId);
       return true;
     }
 
-    const row = data as Partial<UserReadingDataRow>;
-    if (Array.isArray(row.reading_history) || Array.isArray(row.checkins)) {
-      const merged = mergeHistoryAndCheckins(row.reading_history, row.checkins);
+    ensureCitizenExistsFromRemoteProgress(
+      normalizedId,
+      matchedRow.full_name,
+      matchedRow.class_name
+    );
+
+    if (matchedRow.reading_history !== undefined || matchedRow.checkins !== undefined) {
+      const merged = mergeHistoryAndCheckins(matchedRow.reading_history, matchedRow.checkins);
       replaceRemoteCitizenBooks(normalizedId, merged);
     }
 
-    if (Array.isArray(row.favorite_book_ids)) {
-      setFavoriteBookIds(normalizedId, row.favorite_book_ids.map(String));
-    } else if (Array.isArray(row.book_list)) {
-      const favIds = row.book_list
+    let favIds: string[] = [];
+    if (Array.isArray(matchedRow.favorite_book_ids)) {
+      favIds = matchedRow.favorite_book_ids.map(String);
+      setFavoriteBookIds(normalizedId, favIds);
+    } else if (Array.isArray(matchedRow.book_list)) {
+      favIds = matchedRow.book_list
         .filter((item) => item && item.isFavorite && item.id)
         .map((item) => String(item.id));
       setFavoriteBookIds(normalizedId, favIds);
+    } else {
+      favIds = getFavoriteBookIds(normalizedId);
     }
 
-    if (row.game_progress || typeof row.minigame_stars === 'number') {
-      const normalizedGame = normalizeRemoteGameProgress(
-        row.game_progress,
-        typeof row.minigame_stars === 'number' ? row.minigame_stars : 0
+    let normalizedGame = readLocalMiniGameProgress(normalizedId);
+    if (matchedRow.game_progress || typeof matchedRow.minigame_stars === 'number') {
+      normalizedGame = normalizeRemoteGameProgress(
+        matchedRow.game_progress,
+        typeof matchedRow.minigame_stars === 'number' ? matchedRow.minigame_stars : 0
       );
       writeLocalMiniGameProgress(normalizedId, normalizedGame);
     }
 
-    if (row.badges && typeof row.badges === 'object') {
-      memoryBadgesByUser.set(normalizedId, row.badges as UserBadgesSnapshot);
-    } else {
-      memoryBadgesByUser.set(
-        normalizedId,
-        computeUserBadgesSnapshot(getBooksForCitizen(normalizedId))
-      );
+    const finalBooks = getBooksForCitizen(normalizedId);
+    const resolvedBadges =
+      matchedRow.badges && typeof matchedRow.badges === 'object'
+        ? (matchedRow.badges as UserBadgesSnapshot)
+        : computeUserBadgesSnapshot(finalBooks);
+
+    memoryBadgesByUser.set(normalizedId, resolvedBadges);
+    saveUserProgressToLocalStorage(normalizedId, {
+      favoriteBookIds: favIds,
+      miniGameProgress: normalizedGame,
+      badges: resolvedBadges,
+    });
+
+    const activeCitizen = getAllCitizens().find(
+      (c) => normalizeCitizenId(c.citizenId) === normalizedId
+    );
+    if (activeCitizen) {
+      saveCitizenSessionCache(activeCitizen, finalBooks);
     }
 
     window.dispatchEvent(
@@ -389,7 +555,7 @@ export async function loadUserProgressFromSupabase(userId: string): Promise<bool
 }
 
 /**
- * Sync all users' reading histories & check-ins from `user_reading_data` so Leaderboard & Admin approval views stay up-to-date.
+ * Sync all users' reading histories & check-ins from `user_reading_data` so Leaderboard & Admin approval views stay up-to-date across all devices.
  */
 export async function syncAllUsersProgressFromSupabase(): Promise<void> {
   if (!isSupabaseConfigured()) return;
@@ -399,17 +565,20 @@ export async function syncAllUsersProgressFromSupabase(): Promise<void> {
   try {
     const { data, error } = await supabase
       .from(SUPABASE_USER_READING_DATA_TABLE)
-      .select('user_id, reading_history, checkins');
+      .select('user_id, full_name, class_name, reading_history, checkins, points, badges');
 
     if (error || !Array.isArray(data)) return;
 
     for (const row of data as Array<{
       user_id?: string;
+      full_name?: string;
+      class_name?: string;
       reading_history?: unknown;
       checkins?: unknown;
     }>) {
       if (!row.user_id) continue;
-      if (!Array.isArray(row.reading_history) && !Array.isArray(row.checkins)) continue;
+      ensureCitizenExistsFromRemoteProgress(row.user_id, row.full_name, row.class_name);
+      if (row.reading_history === undefined && row.checkins === undefined) continue;
       const merged = mergeHistoryAndCheckins(row.reading_history, row.checkins);
       replaceRemoteCitizenBooks(row.user_id, merged);
     }

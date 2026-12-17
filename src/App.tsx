@@ -16,7 +16,10 @@ import {
   computeTopRecommendedBooks,
   getCitizenBundle,
   getLibraryLinks,
+  getSavedSessionCitizenId,
+  loadCitizenSessionCache,
   recordConfirmedBook,
+  saveCitizenSessionCache,
   saveSessionCitizenId,
   syncBooksFromServer,
   syncRosterFromServer,
@@ -49,10 +52,24 @@ type ActiveScreen = 'login' | 'dashboard' | 'quiz';
 const memoryPuzzleCache = new Map<string, GeneratedPuzzle>();
 
 export default function App() {
-  const [screen, setScreen] = useState<ActiveScreen>('login');
-  const [citizen, setCitizen] = useState<CitizenProfile | null>(null);
-  const [stats, setStats] = useState<CitizenStats | null>(null);
-  const [books, setBooks] = useState<BookRecord[]>([]);
+  const [initialBoot] = useState(() => {
+    const savedId = getSavedSessionCitizenId();
+    const cached = savedId ? loadCitizenSessionCache(savedId) : null;
+    return { savedId, cached };
+  });
+
+  const [screen, setScreen] = useState<ActiveScreen>(() =>
+    initialBoot.cached ? 'dashboard' : 'login'
+  );
+  const [citizen, setCitizen] = useState<CitizenProfile | null>(
+    () => initialBoot.cached?.citizen ?? null
+  );
+  const [stats, setStats] = useState<CitizenStats | null>(
+    () => initialBoot.cached?.stats ?? null
+  );
+  const [books, setBooks] = useState<BookRecord[]>(
+    () => initialBoot.cached?.books ?? []
+  );
 
   const [leaderboardData, setLeaderboardData] = useState<LeaderboardData>(() =>
     computeLeaderboard()
@@ -112,33 +129,61 @@ export default function App() {
     [citizen?.citizenId, refreshGlobalAggregates]
   );
 
-  // Always open on the Login page first, sync Supabase books, students, user_reading_data, inspire posts & settings
+  const refreshLeaderboardFromSupabase = useCallback(async () => {
+    await Promise.all([
+      syncRosterFromServer(),
+      syncAllUsersProgressFromSupabase(),
+    ]);
+    refreshGlobalAggregates();
+  }, [refreshGlobalAggregates]);
+
+  // Sync Supabase books, students, user_reading_data, inspire posts & settings; restore active session if present
   useEffect(() => {
     refreshGlobalAggregates();
     ambientMusic.initAutoplay();
+    const savedId = getSavedSessionCitizenId();
     void Promise.all([
       fetchLibraryBooksFromServer(),
       syncAllUsersProgressFromSupabase(),
       syncRosterFromServer(),
       fetchInspirePostsFromSupabase(),
       syncBooksFromServer(),
+      savedId ? loadUserProgressFromSupabase(savedId) : Promise.resolve(false),
     ]).then(() => {
       setLibraryLinks(getLibraryLinks());
+      if (savedId) {
+        const freshBundle = getCitizenBundle(savedId);
+        if (freshBundle) {
+          setCitizen(freshBundle.citizen);
+          setStats(freshBundle.stats);
+          setBooks(freshBundle.books);
+          saveCitizenSessionCache(freshBundle.citizen, freshBundle.books);
+          setScreen((cur) => (cur === 'login' ? 'dashboard' : cur));
+        }
+      }
       refreshGlobalAggregates();
     });
   }, [refreshGlobalAggregates]);
 
-  const handleLoginSuccess = (payload: {
-    citizen: CitizenProfile;
-    stats: CitizenStats;
-    books: BookRecord[];
-  }) => {
+  const handleLoginSuccess = (
+    payload: {
+      citizen: CitizenProfile;
+      stats: CitizenStats;
+      books: BookRecord[];
+    },
+    welcomeToast?: string
+  ) => {
     setInspectedBundle(null);
+    saveSessionCitizenId(payload.citizen.citizenId);
+    saveCitizenSessionCache(payload.citizen, payload.books);
     setCitizen(payload.citizen);
     setStats(payload.stats);
     setBooks(payload.books);
     setScreen('dashboard');
     refreshGlobalAggregates();
+    if (welcomeToast) {
+      showToast(welcomeToast);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     void Promise.all([
@@ -161,6 +206,7 @@ export default function App() {
     setActivePuzzle(null);
     setScreen('login');
     refreshGlobalAggregates();
+    void refreshLeaderboardFromSupabase();
   };
 
   const buildOnlineBackedPuzzleFallback = async (draft: CheckInDraft): Promise<GeneratedPuzzle> => {
@@ -295,6 +341,10 @@ export default function App() {
       // Record as pending Admin approval so student cannot inflate book counts before review
       recordConfirmedBook(citizen.citizenId, activeDraft, result);
       refreshActiveCitizen(citizen.citizenId);
+      const updated = getCitizenBundle(citizen.citizenId);
+      if (updated) {
+        saveCitizenSessionCache(updated.citizen, updated.books);
+      }
       void syncUserProgressToSupabase(citizen.citizenId);
     },
     [citizen, activeDraft, refreshActiveCitizen]
@@ -313,6 +363,7 @@ export default function App() {
     setCitizen(updated.citizen);
     setStats(updated.stats);
     setBooks(updated.books);
+    saveCitizenSessionCache(updated.citizen, updated.books);
     refreshGlobalAggregates();
     void syncUserProgressToSupabase(citizen.citizenId);
     showToast('Đã cập nhật thông tin AI Reading Passport - Hộ chiếu sách thông minh thành công!');
@@ -327,6 +378,7 @@ export default function App() {
     setCitizen(updated.citizen);
     setStats(updated.stats);
     setBooks(updated.books);
+    saveCitizenSessionCache(updated.citizen, updated.books);
     refreshGlobalAggregates();
     showToast('Đã cập nhật ảnh đại diện Hộ chiếu thành công!');
   };
@@ -424,6 +476,7 @@ export default function App() {
               leaderboardData={leaderboardData}
               hasActiveAdminSession={Boolean(adminSession)}
               onOpenAdmin={() => setAdminOpen(true)}
+              onRefreshLeaderboard={() => void refreshLeaderboardFromSupabase()}
               onAdminLoginSuccess={(session) => {
                 setAdminSession(session);
                 setAdminOpen(true);
@@ -447,6 +500,7 @@ export default function App() {
               onStartQuiz={handleStartQuiz}
               onUpdateProfile={handleUpdateOwnProfile}
               onUpdateAvatar={handleUpdateOwnAvatar}
+              onRefreshLeaderboard={() => void refreshLeaderboardFromSupabase()}
               onLogout={handleLogout}
             />
           )}

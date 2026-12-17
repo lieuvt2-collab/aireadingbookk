@@ -100,6 +100,7 @@ interface DashboardViewProps {
     gender?: StudentGender;
   }) => void;
   onUpdateAvatar: (payload: { avatarStamp: AvatarStampId; avatarPhoto: string | null }) => void;
+  onRefreshLeaderboard?: () => void;
   onBackToAdmin?: () => void;
   onLogout: () => void;
 }
@@ -236,6 +237,7 @@ export function DashboardView({
   onStartQuiz,
   onUpdateProfile,
   onUpdateAvatar,
+  onRefreshLeaderboard,
   onBackToAdmin,
   onLogout,
 }: DashboardViewProps) {
@@ -300,6 +302,9 @@ export function DashboardView({
   const handleSelectNav = (id: SidebarView) => {
     if (id !== 'checkin') {
       setTargetCheckInBook(undefined);
+    }
+    if (id === 'ranking' || id === 'achievements') {
+      onRefreshLeaderboard?.();
     }
     setActiveView(id);
     setMobileMenuOpen(false);
