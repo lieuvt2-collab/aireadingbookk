@@ -39,6 +39,8 @@ import {
   AdminAuthError,
   loginAdminWithGmail,
   registerAdminWithGmail,
+  updateAdminRolesInSupabase,
+  verifyAdminSessionInSupabase,
 } from '../data/adminAuthClient';
 import type { BookApprovalStatus, LibraryLinks } from '../types/passport';
 import {
@@ -72,6 +74,7 @@ import type { AdminLoginSessionPayload } from './LoginPassportView';
 import { BOOK_SHELVES, type BookShelfId } from '../data/bookWorldData';
 import {
   checkBookHasLocalSourceContent,
+  fetchBookSourceContent,
   fetchLibraryBooksFromServer,
   formatFileSize,
   getFileExtensionBadge,
@@ -306,29 +309,20 @@ export function AdminModal({
       try {
         const currentToken = adminTokenRef.current ?? externalSession?.token ?? null;
         if (currentToken) {
-          if (currentToken.startsWith('static-admin:')) {
+          const verified = await verifyAdminSessionInSupabase(currentToken);
+          if (!cancelled && verified) {
+            setAdminToken(verified.token);
+            setSessionEmail(verified.email);
+            setActiveRole(verified.role === 'viewer' ? 'viewer' : 'admin');
+            setIsPrimaryAdmin(Boolean(verified.isPrimary));
+            setAdminEmails(Array.isArray(verified.adminEmails) ? verified.adminEmails : []);
+            setViewerEmails(Array.isArray(verified.viewerEmails) ? verified.viewerEmails : []);
             return;
           }
-          const meRes = await fetch('/api/admin/auth/me', {
-            headers: { Authorization: `Bearer ${currentToken}` },
-          });
-          if (!cancelled && meRes.ok) {
-            const data = await meRes.json();
-            setAdminToken(currentToken);
-            setSessionEmail(data.email ?? null);
-            setActiveRole(data.role === 'viewer' ? 'viewer' : 'admin');
-            setIsPrimaryAdmin(Boolean(data.isPrimary));
-            setAdminEmails(Array.isArray(data.adminEmails) ? data.adminEmails : []);
-            setViewerEmails(Array.isArray(data.viewerEmails) ? data.viewerEmails : []);
-            return;
-          }
-          // Only clear session on explicit 401 Unauthorized; preserve session on transient network/5xx errors
-          if (!cancelled && meRes.status === 401) {
+          if (!cancelled && !verified) {
             setAdminToken(null);
             setSessionEmail(null);
             onExternalSessionChange?.(null);
-          } else if (!cancelled && currentToken) {
-            return;
           }
         }
       } catch {
@@ -524,8 +518,7 @@ export function AdminModal({
     }
   };
 
-  const handleAdminLogout = async () => {
-    const tokenToRevoke = adminToken;
+  const handleAdminLogout = () => {
     setAdminToken(null);
     setSessionEmail(null);
     setIsPrimaryAdmin(false);
@@ -533,17 +526,6 @@ export function AdminModal({
     setLoginError(null);
     setActionBanner(null);
     onExternalSessionChange?.(null);
-
-    if (tokenToRevoke) {
-      try {
-        await fetch('/api/admin/auth/logout', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${tokenToRevoke}` },
-        });
-      } catch {
-        // Non-fatal
-      }
-    }
   };
 
   const configuredLibCount = [
@@ -1008,7 +990,7 @@ export function AdminModal({
 
   const handleOpenBookContentEditor = async (book: UploadedBookMeta) => {
     setContentEditBook(book);
-    setContentEditText('');
+    setContentEditText(typeof book.sourceContent === 'string' ? book.sourceContent : '');
     setContentEditFile(null);
     setContentEditMsg(null);
     setContentEditErr(null);
@@ -1017,20 +999,9 @@ export function AdminModal({
     if (!adminToken) return;
     setContentEditLoading(true);
     try {
-      const res = await fetch(`/api/library/books/${encodeURIComponent(book.id)}/content`, {
-        headers: { Authorization: `Bearer ${adminToken}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setContentEditText(typeof data.sourceContent === 'string' ? data.sourceContent : '');
-        if (data.verifiedBankSummary) {
-          setContentEditBankSummary({
-            memoryPairs: Number(data.verifiedBankSummary.memoryPairs ?? 0),
-            clueChallenges: Number(data.verifiedBankSummary.clueChallenges ?? 0),
-            treasureQuestions: Number(data.verifiedBankSummary.treasureQuestions ?? 0),
-            rejectedCount: Number(data.verifiedBankSummary.audit?.rejectedCount ?? 0),
-          });
-        }
+      const latestText = await fetchBookSourceContent(book.id);
+      if (latestText) {
+        setContentEditText(latestText);
       }
     } catch {
       // Keep editor open even if fetch fails
@@ -1228,23 +1199,9 @@ export function AdminModal({
   const persistRolesOnServer = async (nextAdmins: string[], nextViewers: string[], successMsg: string) => {
     if (!adminToken) return;
     try {
-      const res = await fetch('/api/admin/auth/roles', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminToken}`,
-        },
-        body: JSON.stringify({
-          adminEmails: nextAdmins,
-          viewerEmails: nextViewers,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || 'Không thể cập nhật phân quyền trên máy chủ.');
-      }
-      setAdminEmails(Array.isArray(data.adminEmails) ? data.adminEmails : nextAdmins);
-      setViewerEmails(Array.isArray(data.viewerEmails) ? data.viewerEmails : nextViewers);
+      const updated = await updateAdminRolesInSupabase(nextAdmins, nextViewers);
+      setAdminEmails(updated.adminEmails);
+      setViewerEmails(updated.viewerEmails);
       flashBanner(successMsg);
     } catch (err) {
       flashBanner(err instanceof Error ? err.message : 'Lỗi cập nhật phân quyền.');
