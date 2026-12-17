@@ -1,0 +1,137 @@
+{
+  "tấm cám": {
+    "cacheVersion": 5,
+    "bookThemeTag": "Cổ tích thần kì Việt Nam",
+    "secretKeyword": "CÁ BỐNG",
+    "keywordHint": "Người bạn nhỏ dưới giếng được Tấm chắt chiu từng bát cơm nuôi lớn.",
+    "keywordExplanation": "Chú cá nhỏ là người bạn thân thiết an ủi Tấm và cũng là nguồn gốc mang lại bộ quần áo đẹp, ngựa quý cùng đôi giày thêu giúp nàng đi trẩy hội.",
+    "illustrationEmoji": "🐟👡🐦",
+    "illustrationCaption": "Cô Tấm dịu hiền bên giếng nước trong xanh, nơi khởi đầu cho phép màu từ sự giúp đỡ của ông Bụt.",
+    "sceneTheme": "folktale_tamcam",
+    "sourceOrigin": "wikipedia",
+    "sourceSummaryTitle": "Tấm Cám",
+    "sourceUrl": "https://vi.wikipedia.org/wiki/T%E1%BA%A5m_C%C3%A1m",
+    "pieces": [
+      {
+        "id": 1,
+        "pieceTitle": "Giỏ tép ngoài đồng",
+        "question": "Khi bị Cám lừa trút hết tép vào giỏ của mình, Tấm chỉ còn lại con vật gì trong giỏ?",
+        "options": [
+          "Một con cá bống",
+          "Một con cua đồng",
+          "Một con ốc nhỏ",
+          "Một con chim sẻ"
+        ],
+        "correctIndex": 0,
+        "explanation": "Theo lời Bụt bảo Tấm nhìn vào giỏ, trong giỏ của nàng chỉ còn sót lại duy nhất một con cá bống."
+      },
+      {
+        "id": 2,
+        "pieceTitle": "Bốn chiếc lọ thần kì",
+        "question": "Sau khi mẹ con Cám làm thịt cá bống, Bụt dặn Tấm nhặt xương bỏ vào bốn cái lọ và chôn ở đâu?",
+        "options": [
+          "Dưới gốc cây cau",
+          "Dưới bốn chân giường",
+          "Ngoài bờ giếng nước",
+          "Trong góc bếp tro"
+        ],
+        "correctIndex": 1,
+        "explanation": "Bụt dặn Tấm nhặt lấy xương cá bống bỏ vào bốn cái lọ rồi đem chôn xuống dưới bốn chân giường nàng nằm."
+      },
+      {
+        "id": 3,
+        "pieceTitle": "Đấu thóc đấu gạo",
+        "question": "Nhờ đâu mà Tấm nhặt xong một đấu thóc trộn lẫn một đấu gạo để kịp đi xem hội?",
+        "options": [
+          "Đàn gà bới giúp",
+          "Bà lão hàng nước giúp",
+          "Đàn chim sẻ nhặt giúp",
+          "Cám thương tình nhặt giúp"
+        ],
+        "correctIndex": 2,
+        "explanation": "Bụt đã sai một đàn chim sẻ đáp xuống sân nhặt thóc ra thóc, gạo ra gạo giúp Tấm chỉ trong một lát."
+      },
+      {
+        "id": 4,
+        "pieceTitle": "Thử hài ngày hội",
+        "question": "Vật gì đã giúp nhà vua tìm ra Tấm và rước nàng vào cung?",
+        "options": [
+          "Chiếc yếm lụa điều",
+          "Chiếc khăn nhiễu",
+          "Bộ yên cương ngựa",
+          "Chiếc giày thêu"
+        ],
+        "correctIndex": 3,
+        "explanation": "Khi qua chỗ lội, Tấm đánh rơi một chiếc giày thêu và nhà vua đã cho mở hội thử giày để tìm người đi vừa."
+      }
+    ],
+    "cachedAt": "2026-12-16T08:29:43.787Z"
+  },
+  "đất nước": {
+    "cacheVersion": 5,
+    "bookThemeTag": "Tình yêu quê hương và khí phách dân tộc",
+    "secretKeyword": "HƯƠNG CỐM",
+    "keywordHint": "Mùi thơm đặc trưng của mùa thu Hà Nội bay theo làn gió trong những ngày đầu kháng chiến.",
+    "keywordExplanation": "Hương cốm mới là hình ảnh mở đầu gợi nhắc ký ức mùa thu Hà Nội thanh bình, gắn liền với nỗi nhớ quê hương và niềm tự hào dân tộc trong bài thơ.",
+    "illustrationEmoji": "🌾🍂🇻🇳",
+    "illustrationCaption": "Mùa thu Hà Nội trong lành với gió mát, nắng vàng và thức quà đồng nội gợi nhớ quê hương.",
+    "sceneTheme": "vietnam_homeland",
+    "sourceOrigin": "ai",
+    "sourceSummaryTitle": "Đất nước",
+    "pieces": [
+      {
+        "id": 1,
+        "pieceTitle": "Khúc dạo đầu của ký ức",
+        "question": "Bài thơ 'Đất nước' mở đầu bằng khung cảnh của mùa nào trong năm?",
+        "options": [
+          "Mùa xuân",
+          "Mùa thu",
+          "Mùa hạ",
+          "Mùa đông"
+        ],
+        "correctIndex": 1,
+        "explanation": "Bài thơ mở đầu bằng không khí mùa thu Hà Nội mát trong: 'Sáng mát trong như sáng năm xưa'."
+      },
+      {
+        "id": 2,
+        "pieceTitle": "Làn gió quê hương",
+        "question": "Trong những câu thơ đầu, làn gió mùa thu đã mang theo mùi hương đặc trưng nào?",
+        "options": [
+          "Hương hoa sữa",
+          "Hương sen hồng",
+          "Hương cốm mới",
+          "Hương trầm ấm"
+        ],
+        "correctIndex": 2,
+        "explanation": "Nhà thơ đã viết: 'Gió thổi mùa thu hương cốm mới', gợi lên nét đặc trưng của mùa thu Hà Nội."
+      },
+      {
+        "id": 3,
+        "pieceTitle": "Khẳng định chủ quyền",
+        "question": "Hình ảnh nào được tác giả khẳng định đầy tự hào là 'của chúng ta' trong bài thơ?",
+        "options": [
+          "Trời xanh và núi rừng",
+          "Biển cả mênh mông",
+          "Những tòa nhà cao tầng",
+          "Con đường rợp bóng cây"
+        ],
+        "correctIndex": 0,
+        "explanation": "Tác giả khẳng định quyền làm chủ đất nước qua câu thơ: 'Trời xanh đây là của chúng ta / Núi rừng đây là của chúng ta'."
+      },
+      {
+        "id": 4,
+        "pieceTitle": "Khí phách Việt Nam",
+        "question": "Hình ảnh kết thúc bài thơ thể hiện sức sống mãnh liệt của nước Việt Nam từ trong máu lửa là gì?",
+        "options": [
+          "Vươn mình ra biển lớn",
+          "Bay cao như cánh chim",
+          "Nở hoa giữa mùa xuân",
+          "Rũ bùn đứng dậy sáng lòa"
+        ],
+        "correctIndex": 3,
+        "explanation": "Hai câu kết hào hùng của bài thơ là: 'Nước Việt Nam từ máu lửa / Rũ bùn đứng dậy sáng lòa'."
+      }
+    ],
+    "cachedAt": "2026-12-16T08:29:56.195Z"
+  }
+}
