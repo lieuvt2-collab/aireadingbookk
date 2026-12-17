@@ -37,6 +37,7 @@ import {
   normalizeBookLookupText,
 } from './data/onlineBookClient';
 import { fetchLibraryBooksFromServer, getUploadedBooks } from './data/bookFileStorage';
+import { fetchInspirePostsFromSupabase } from './data/bookWorldData';
 import {
   loadUserProgressFromSupabase,
   syncAllUsersProgressFromSupabase,
@@ -111,7 +112,7 @@ export default function App() {
     [citizen?.citizenId, refreshGlobalAggregates]
   );
 
-  // Always open on the Login page first, sync Supabase books, user progress, roster & approvals, and start gentle reading ambiance
+  // Always open on the Login page first, sync Supabase books, students, user_reading_data, inspire posts & settings
   useEffect(() => {
     refreshGlobalAggregates();
     ambientMusic.initAutoplay();
@@ -119,8 +120,10 @@ export default function App() {
       fetchLibraryBooksFromServer(),
       syncAllUsersProgressFromSupabase(),
       syncRosterFromServer(),
+      fetchInspirePostsFromSupabase(),
       syncBooksFromServer(),
     ]).then(() => {
+      setLibraryLinks(getLibraryLinks());
       refreshGlobalAggregates();
     });
   }, [refreshGlobalAggregates]);
@@ -138,7 +141,12 @@ export default function App() {
     refreshGlobalAggregates();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    void loadUserProgressFromSupabase(payload.citizen.citizenId).then(() => {
+    void Promise.all([
+      loadUserProgressFromSupabase(payload.citizen.citizenId),
+      fetchLibraryBooksFromServer(),
+      syncAllUsersProgressFromSupabase(),
+    ]).then(() => {
+      setLibraryLinks(getLibraryLinks());
       refreshActiveCitizen(payload.citizen.citizenId);
     });
   };

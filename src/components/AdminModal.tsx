@@ -741,21 +741,6 @@ export function AdminModal({
         className: cleanClass,
         schoolYear: sy,
       });
-      if (adminToken) {
-        await fetch('/api/roster/student', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${adminToken}`,
-          },
-          body: JSON.stringify({
-            citizenId: cleanId,
-            fullName: cleanName,
-            className: cleanClass,
-            schoolYear: sy,
-          }),
-        }).catch(() => {});
-      }
       setNewId('');
       setNewName('');
       setNewClass('');

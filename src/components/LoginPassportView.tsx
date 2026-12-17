@@ -27,9 +27,10 @@ import {
   getCurrentSchoolYear,
   getHeroBannerForGender,
   inferGenderFromName,
-  loginCitizen,
-  registerCitizen,
+  loginCitizenAsync,
+  registerCitizenAsync,
 } from '../data/passportStore';
+import { syncUserProgressToSupabase } from '../data/userProgressSync';
 import { LeaderboardCard } from './LeaderboardCard';
 import { STAGE_BADGES } from './AchievementsView';
 import { MusicToggleButton } from './MusicToggleButton';
@@ -177,7 +178,7 @@ export function LoginPassportView({
     setSubmitting(true);
     try {
       if (mode === 'register') {
-        const res = registerCitizen({
+        const res = await registerCitizenAsync({
           fullName,
           citizenId,
           className,
@@ -186,9 +187,10 @@ export function LoginPassportView({
           favoriteGenre,
           gender,
         });
+        await syncUserProgressToSupabase(res.citizen.citizenId);
         onLoginSuccess(res);
       } else {
-        const res = loginCitizen(fullName, citizenId, className);
+        const res = await loginCitizenAsync(fullName, citizenId, className);
         onLoginSuccess(res);
       }
     } catch (err) {

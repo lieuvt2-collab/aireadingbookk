@@ -1,3 +1,5 @@
+import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient';
+
 export type BookShelfId =
   | 'bac-ho'
   | 'to-quoc'
@@ -266,11 +268,96 @@ export function toggleFavoriteBook(citizenId: string, bookId: string): string[] 
   return [...next];
 }
 
+const SUPABASE_INSPIRE_POSTS_TABLE = 'inspire_posts';
+
+interface SupabaseInspirePostRow {
+  id: string;
+  author_id: string;
+  author_name: string;
+  author_class: string;
+  category: InspirePostCategory | string;
+  book_title: string;
+  book_author: string;
+  quote?: string | null;
+  content: string;
+  liked_by: string[] | null;
+  created_at: string;
+}
+
+function rowToInspirePost(row: SupabaseInspirePostRow): InspirePost {
+  const cat: InspirePostCategory =
+    row.category === 'reflection' || row.category === 'inspire' ? row.category : 'recommend';
+  return {
+    id: String(row.id),
+    authorId: String(row.author_id ?? '').trim().toUpperCase(),
+    authorName: String(row.author_name ?? '').trim(),
+    authorClass: String(row.author_class ?? '').trim(),
+    category: cat,
+    bookTitle: String(row.book_title ?? '').trim(),
+    bookAuthor: String(row.book_author ?? '').trim() || 'Nhiều tác giả',
+    quote: row.quote ? String(row.quote) : undefined,
+    content: String(row.content ?? ''),
+    createdAt: row.created_at || new Date().toISOString(),
+    likedBy: Array.isArray(row.liked_by) ? row.liked_by.map((x) => String(x).toUpperCase()) : [],
+  };
+}
+
+function inspirePostToRow(post: InspirePost): SupabaseInspirePostRow {
+  return {
+    id: post.id,
+    author_id: post.authorId.trim().toUpperCase(),
+    author_name: post.authorName.trim(),
+    author_class: post.authorClass.trim(),
+    category: post.category,
+    book_title: post.bookTitle.trim(),
+    book_author: post.bookAuthor.trim() || 'Nhiều tác giả',
+    quote: post.quote?.trim() || null,
+    content: post.content.trim(),
+    liked_by: Array.isArray(post.likedBy) ? post.likedBy : [],
+    created_at: post.createdAt,
+  };
+}
+
 export function getInspirePosts(): InspirePost[] {
   if (!memoryInspirePosts) {
-    memoryInspirePosts = buildSeedInspirePosts();
+    memoryInspirePosts = isSupabaseConfigured() ? [] : buildSeedInspirePosts();
   }
   return [...memoryInspirePosts];
+}
+
+export async function fetchInspirePostsFromSupabase(): Promise<InspirePost[]> {
+  if (!isSupabaseConfigured()) {
+    return getInspirePosts();
+  }
+  const supabase = getSupabaseClient();
+  if (!supabase) return getInspirePosts();
+
+  try {
+    const { data, error } = await supabase
+      .from(SUPABASE_INSPIRE_POSTS_TABLE)
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) return getInspirePosts();
+
+    const rows = Array.isArray(data) ? (data as SupabaseInspirePostRow[]) : [];
+    if (rows.length === 0) {
+      const seeds = buildSeedInspirePosts();
+      await supabase
+        .from(SUPABASE_INSPIRE_POSTS_TABLE)
+        .upsert(seeds.map(inspirePostToRow), { onConflict: 'id', ignoreDuplicates: true })
+        .then(() => undefined, () => undefined);
+      memoryInspirePosts = seeds;
+      return [...seeds];
+    }
+
+    const mapped = rows.map(rowToInspirePost);
+    memoryInspirePosts = mapped;
+    window.dispatchEvent(new Event('hcds-inspire-updated'));
+    return [...mapped];
+  } catch {
+    return getInspirePosts();
+  }
 }
 
 export function addInspirePost(input: {
@@ -298,18 +385,43 @@ export function addInspirePost(input: {
     likedBy: [],
   };
   memoryInspirePosts = [nextPost, ...posts];
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      void supabase
+        .from(SUPABASE_INSPIRE_POSTS_TABLE)
+        .upsert(inspirePostToRow(nextPost), { onConflict: 'id' })
+        .then(() => undefined, () => undefined);
+    }
+  }
+
   return [...memoryInspirePosts];
 }
 
 export function toggleLikeInspirePost(postId: string, citizenId: string): InspirePost[] {
   const key = citizenId.trim().toUpperCase();
+  let updatedTarget: InspirePost | null = null;
   memoryInspirePosts = getInspirePosts().map((post) => {
     if (post.id !== postId) return post;
     const liked = post.likedBy.includes(key);
-    return {
+    updatedTarget = {
       ...post,
       likedBy: liked ? post.likedBy.filter((id) => id !== key) : [...post.likedBy, key],
     };
+    return updatedTarget;
   });
+
+  if (updatedTarget && isSupabaseConfigured()) {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      void supabase
+        .from(SUPABASE_INSPIRE_POSTS_TABLE)
+        .update({ liked_by: (updatedTarget as InspirePost).likedBy })
+        .eq('id', postId)
+        .then(() => undefined, () => undefined);
+    }
+  }
+
   return [...memoryInspirePosts];
 }

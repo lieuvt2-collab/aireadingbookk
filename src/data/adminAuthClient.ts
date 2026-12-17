@@ -5,10 +5,10 @@ import {
   requireSupabaseClient,
 } from './supabaseClient';
 
-const STATIC_ADMIN_EMAILS_KEY = 'hcds_static_admin_emails_v1';
-const STATIC_VIEWER_EMAILS_KEY = 'hcds_static_viewer_emails_v1';
 const DEFAULT_PRIMARY_ADMINS = ['trangtnh2@fe.edu.vn', 'lieuvo532106@gmail.com'];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let memoryFallbackAdmins: string[] = [...DEFAULT_PRIMARY_ADMINS];
+let memoryFallbackViewers: string[] = [];
 
 interface SupabaseAdminRoleRow {
   email: string;
@@ -50,28 +50,12 @@ function normalizeEmailList(emails: unknown[]): string[] {
 }
 
 function readLocalAdminEmails(): string[] {
-  try {
-    const raw = window.localStorage.getItem(STATIC_ADMIN_EMAILS_KEY);
-    if (!raw) return [...DEFAULT_PRIMARY_ADMINS];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [...DEFAULT_PRIMARY_ADMINS];
-    return Array.from(new Set([...DEFAULT_PRIMARY_ADMINS, ...normalizeEmailList(parsed)]));
-  } catch {
-    return [...DEFAULT_PRIMARY_ADMINS];
-  }
+  return Array.from(new Set([...DEFAULT_PRIMARY_ADMINS, ...normalizeEmailList(memoryFallbackAdmins)]));
 }
 
 function readLocalViewerEmails(adminEmails: string[]): string[] {
-  try {
-    const raw = window.localStorage.getItem(STATIC_VIEWER_EMAILS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const adminSet = new Set(adminEmails);
-    return normalizeEmailList(parsed).filter((e) => !adminSet.has(e));
-  } catch {
-    return [];
-  }
+  const adminSet = new Set(adminEmails);
+  return normalizeEmailList(memoryFallbackViewers).filter((e) => !adminSet.has(e));
 }
 
 function saveLocalRoleLists(adminEmails: string[], viewerEmails: string[]): {
@@ -83,12 +67,8 @@ function saveLocalRoleLists(adminEmails: string[], viewerEmails: string[]): {
   );
   const adminSet = new Set(uniqueAdmins);
   const uniqueViewers = normalizeEmailList(viewerEmails).filter((e) => !adminSet.has(e));
-  try {
-    window.localStorage.setItem(STATIC_ADMIN_EMAILS_KEY, JSON.stringify(uniqueAdmins));
-    window.localStorage.setItem(STATIC_VIEWER_EMAILS_KEY, JSON.stringify(uniqueViewers));
-  } catch {
-    // ignore storage quota failure
-  }
+  memoryFallbackAdmins = uniqueAdmins;
+  memoryFallbackViewers = uniqueViewers;
   return { adminEmails: uniqueAdmins, viewerEmails: uniqueViewers };
 }
 

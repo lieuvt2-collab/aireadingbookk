@@ -29,6 +29,7 @@ import {
 import {
   BOOK_SHELVES,
   addInspirePost,
+  fetchInspirePostsFromSupabase,
   getFavoriteBookIds,
   getInspirePosts,
   toggleFavoriteBook,
@@ -279,13 +280,19 @@ export function BookWorldView({
         if (active) setUploadedBooks(serverBooks);
       });
     };
+    const syncInspire = () => {
+      if (active) setInspirePosts(getInspirePosts());
+    };
     syncBooks();
+    void fetchInspirePostsFromSupabase().then((posts) => {
+      if (active) setInspirePosts(posts);
+    });
     window.addEventListener('hcds-library-updated', syncBooks);
-    window.addEventListener('storage', syncBooks);
+    window.addEventListener('hcds-inspire-updated', syncInspire);
     return () => {
       active = false;
       window.removeEventListener('hcds-library-updated', syncBooks);
-      window.removeEventListener('storage', syncBooks);
+      window.removeEventListener('hcds-inspire-updated', syncInspire);
     };
   }, []);
 

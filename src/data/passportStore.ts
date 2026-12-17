@@ -17,15 +17,19 @@ import type {
   StudentGender,
   TrophyProgress,
 } from '../types/passport';
+import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient';
 
-const STORAGE_KEY_CITIZENS = 'hcds_citizens_v3';
-const STORAGE_KEY_ROSTER = 'hcds_roster_v3';
-const STORAGE_KEY_ROSTER_BATCHES = 'hcds_roster_batches_v3';
-const STORAGE_KEY_LIBRARY = 'hcds_library_links_v3';
-const STORAGE_KEY_SESSION = 'hcds_active_citizen_id_v3';
+const SUPABASE_STUDENTS_TABLE = 'students';
+const SUPABASE_ROSTER_BATCHES_TABLE = 'roster_batches';
+const SUPABASE_APP_SETTINGS_TABLE = 'app_settings';
 
-// In-memory store for reading history & book check-ins (persisted to Supabase `user_reading_data`, never localStorage)
+// Short-lived render buffers hydrated directly from Supabase (zero localStorage)
+let memoryCitizensStore: CitizenProfile[] | null = null;
 let memoryBooksStore: BookRecord[] | null = null;
+let memoryRosterStore: SchoolRosterStudent[] | null = null;
+let memoryRosterBatchesStore: RosterUploadBatch[] | null = null;
+let memoryLibraryLinksStore: LibraryLinks | null = null;
+let memoryActiveSessionCitizenId: string | null = null;
 
 export const DEFAULT_READER_PORTRAIT =
   '/src/assets/images/reader_portrait_default_1796869421993.jpg';
@@ -607,26 +611,124 @@ const DEFAULT_LIBRARY_LINKS: LibraryLinks = {
   lifeSkills: 'https://thuvien.vn/ky-nang-song',
 };
 
-function readStorage<T>(key: string, fallback: () => T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) {
-      const initial = fallback();
-      window.localStorage.setItem(key, JSON.stringify(initial));
-      return initial;
-    }
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback();
+interface SupabaseStudentRow {
+  citizen_id: string;
+  full_name: string;
+  class_name: string;
+  school_year: string;
+  nickname: string;
+  favorite_genre: string;
+  gender: StudentGender | string;
+  avatar_stamp: AvatarStampId | string;
+  avatar_photo?: string | null;
+  source_batch_id?: string | null;
+  source_file_name?: string | null;
+  in_roster: boolean;
+  passport_activated: boolean;
+  created_at: string;
+  updated_at?: string;
+}
+
+interface SupabaseRosterBatchRow {
+  id: string;
+  file_name: string;
+  uploaded_at: string;
+  uploaded_by: string;
+  student_count: number;
+  student_ids: string[] | null;
+}
+
+function toSupabaseStudentRow(
+  citizen?: CitizenProfile,
+  roster?: SchoolRosterStudent
+): SupabaseStudentRow {
+  const citizenId = normalizeCitizenId(citizen?.citizenId ?? roster?.citizenId ?? '');
+  const fullName = (citizen?.fullName ?? roster?.fullName ?? '').trim();
+  const className = (citizen?.className ?? roster?.className ?? 'FSC').trim() || 'FSC';
+  const schoolYear =
+    (citizen?.schoolYear ?? roster?.schoolYear ?? getCurrentSchoolYear()).trim() ||
+    getCurrentSchoolYear();
+  const resolvedGender: StudentGender =
+    citizen?.gender ?? roster?.gender ?? inferGenderFromName(fullName);
+  const firstToken = fullName.split(/\s+/).filter(Boolean).pop() || 'Reader';
+
+  return {
+    citizen_id: citizenId,
+    full_name: fullName,
+    class_name: className,
+    school_year: schoolYear,
+    nickname: (citizen?.nickname ?? roster?.nickname ?? `Reader ${firstToken}`).trim(),
+    favorite_genre:
+      (citizen?.favoriteGenre ?? roster?.favoriteGenre ?? 'Văn học thiếu nhi, Khám phá').trim(),
+    gender: resolvedGender,
+    avatar_stamp: citizen?.avatarStamp ?? 'book',
+    avatar_photo: citizen?.avatarPhoto ?? null,
+    source_batch_id: citizen?.sourceBatchId ?? roster?.sourceBatchId ?? null,
+    source_file_name: citizen?.sourceFileName ?? roster?.sourceFileName ?? null,
+    in_roster: Boolean(roster),
+    passport_activated: Boolean(citizen),
+    created_at: citizen?.createdAt ?? new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function rowToCitizenProfile(row: SupabaseStudentRow): CitizenProfile {
+  const gender: StudentGender =
+    row.gender === 'female' ? 'female' : row.gender === 'male' ? 'male' : inferGenderFromName(row.full_name);
+  const stamp = (row.avatar_stamp || 'book') as AvatarStampId;
+  return {
+    citizenId: normalizeCitizenId(row.citizen_id),
+    fullName: String(row.full_name ?? '').trim(),
+    className: String(row.class_name ?? 'FSC').trim() || 'FSC',
+    schoolYear: String(row.school_year ?? getCurrentSchoolYear()).trim() || getCurrentSchoolYear(),
+    nickname: String(row.nickname ?? '').trim() || 'Reader',
+    favoriteGenre: String(row.favorite_genre ?? '').trim() || 'Văn học thiếu nhi, Khám phá',
+    gender,
+    avatarStamp: stamp,
+    avatarPhoto: row.avatar_photo || getDefaultPortraitForGender(gender),
+    createdAt: row.created_at || new Date().toISOString(),
+    sourceBatchId: row.source_batch_id || undefined,
+    sourceFileName: row.source_file_name || undefined,
+  };
+}
+
+function rowToRosterStudent(row: SupabaseStudentRow): SchoolRosterStudent {
+  const gender: StudentGender =
+    row.gender === 'female' ? 'female' : row.gender === 'male' ? 'male' : inferGenderFromName(row.full_name);
+  return {
+    citizenId: normalizeCitizenId(row.citizen_id),
+    fullName: String(row.full_name ?? '').trim(),
+    className: String(row.class_name ?? 'FSC').trim() || 'FSC',
+    schoolYear: String(row.school_year ?? getCurrentSchoolYear()).trim() || getCurrentSchoolYear(),
+    gender,
+    nickname: row.nickname || undefined,
+    favoriteGenre: row.favorite_genre || undefined,
+    sourceBatchId: row.source_batch_id || undefined,
+    sourceFileName: row.source_file_name || undefined,
+  };
+}
+
+async function upsertStudentRowsInChunks(rows: SupabaseStudentRow[]): Promise<void> {
+  if (!isSupabaseConfigured() || rows.length === 0) return;
+  const supabase = getSupabaseClient();
+  if (!supabase) return;
+  const CHUNK_SIZE = 100;
+  for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
+    const chunk = rows.slice(i, i + CHUNK_SIZE);
+    await supabase
+      .from(SUPABASE_STUDENTS_TABLE)
+      .upsert(chunk, { onConflict: 'citizen_id' });
   }
 }
 
-function writeStorage<T>(key: string, value: T): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // ignore storage quota errors
-  }
+async function syncSingleStudentRowToSupabase(citizenId: string): Promise<void> {
+  if (!isSupabaseConfigured()) return;
+  const normalized = normalizeCitizenId(citizenId);
+  if (!normalized) return;
+  const citizen = getAllCitizens().find((c) => normalizeCitizenId(c.citizenId) === normalized);
+  const roster = getSchoolRoster().find((r) => normalizeCitizenId(r.citizenId) === normalized);
+  if (!citizen && !roster) return;
+  await upsertStudentRowsInChunks([toSupabaseStudentRow(citizen, roster)]);
 }
 
 export function isBookApproved(book: BookRecord): boolean {
@@ -642,12 +744,15 @@ export function isBookRejected(book: BookRecord): boolean {
 }
 
 export function getAllCitizens(): CitizenProfile[] {
-  return readStorage<CitizenProfile[]>(STORAGE_KEY_CITIZENS, buildSeedCitizens);
+  if (memoryCitizensStore === null) {
+    memoryCitizensStore = isSupabaseConfigured() ? [] : buildSeedCitizens();
+  }
+  return [...memoryCitizensStore];
 }
 
 export function getAllBooks(): BookRecord[] {
   if (memoryBooksStore === null) {
-    memoryBooksStore = buildSeedBooks();
+    memoryBooksStore = isSupabaseConfigured() ? [] : buildSeedBooks();
   }
   return [...memoryBooksStore];
 }
@@ -677,15 +782,24 @@ export function replaceRemoteCitizenBooks(citizenId: string, remoteBooks: BookRe
 }
 
 export function getSchoolRoster(): SchoolRosterStudent[] {
-  return readStorage<SchoolRosterStudent[]>(STORAGE_KEY_ROSTER, buildSeedRoster);
+  if (memoryRosterStore === null) {
+    memoryRosterStore = isSupabaseConfigured() ? [] : buildSeedRoster();
+  }
+  return [...memoryRosterStore];
 }
 
 export function getRosterBatches(): RosterUploadBatch[] {
-  return readStorage<RosterUploadBatch[]>(STORAGE_KEY_ROSTER_BATCHES, () => []);
+  if (memoryRosterBatchesStore === null) {
+    memoryRosterBatchesStore = [];
+  }
+  return [...memoryRosterBatchesStore];
 }
 
 export function getLibraryLinks(): LibraryLinks {
-  return readStorage<LibraryLinks>(STORAGE_KEY_LIBRARY, () => DEFAULT_LIBRARY_LINKS);
+  if (memoryLibraryLinksStore === null) {
+    memoryLibraryLinksStore = { ...DEFAULT_LIBRARY_LINKS };
+  }
+  return { ...memoryLibraryLinksStore };
 }
 
 export function saveLibraryLinks(links: LibraryLinks): LibraryLinks {
@@ -694,28 +808,28 @@ export function saveLibraryLinks(links: LibraryLinks): LibraryLinks {
     science: links.science.trim(),
     lifeSkills: links.lifeSkills.trim(),
   };
-  writeStorage(STORAGE_KEY_LIBRARY, cleaned);
+  memoryLibraryLinksStore = cleaned;
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      void supabase
+        .from(SUPABASE_APP_SETTINGS_TABLE)
+        .upsert(
+          { key: 'library_links', value: cleaned, updated_at: new Date().toISOString() },
+          { onConflict: 'key' }
+        )
+        .then(() => undefined, () => undefined);
+    }
+  }
   return cleaned;
 }
 
 export function getSavedSessionCitizenId(): string | null {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY_SESSION);
-  } catch {
-    return null;
-  }
+  return memoryActiveSessionCitizenId;
 }
 
 export function saveSessionCitizenId(citizenId: string | null): void {
-  try {
-    if (citizenId) {
-      window.localStorage.setItem(STORAGE_KEY_SESSION, normalizeCitizenId(citizenId));
-    } else {
-      window.localStorage.removeItem(STORAGE_KEY_SESSION);
-    }
-  } catch {
-    // ignore
-  }
+  memoryActiveSessionCitizenId = citizenId ? normalizeCitizenId(citizenId) : null;
 }
 
 export function getYearWindow(now = new Date()): { start: Date; end: Date; label: string } {
@@ -1055,8 +1169,9 @@ export function loginCitizen(
         sourceBatchId: rosterMatch.sourceBatchId,
         sourceFileName: rosterMatch.sourceFileName,
       };
-      writeStorage(STORAGE_KEY_CITIZENS, [created, ...getAllCitizens()]);
+      memoryCitizensStore = [created, ...getAllCitizens()];
       bundle = getCitizenBundle(normalized);
+      void syncSingleStudentRowToSupabase(normalized);
     }
   }
 
@@ -1079,13 +1194,58 @@ export function loginCitizen(
     }
   } else {
     // Save student's class if profile had no specific class yet
-    const nextCitizens = getAllCitizens().map((c) =>
+    memoryCitizensStore = getAllCitizens().map((c) =>
       normalizeCitizenId(c.citizenId) === normalized ? { ...c, className: cleanedClass } : c
     );
-    writeStorage(STORAGE_KEY_CITIZENS, nextCitizens);
     bundle = getCitizenBundle(normalized) ?? bundle;
+    void syncSingleStudentRowToSupabase(normalized);
   }
   saveSessionCitizenId(normalized);
+  return bundle;
+}
+
+export async function loginCitizenAsync(
+  fullName: string,
+  citizenId: string,
+  className: string
+): Promise<{
+  citizen: CitizenProfile;
+  stats: CitizenStats;
+  books: BookRecord[];
+}> {
+  const normalized = normalizeCitizenId(citizenId);
+  if (isSupabaseConfigured() && normalized) {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      const { data } = await supabase
+        .from(SUPABASE_STUDENTS_TABLE)
+        .select('*')
+        .eq('citizen_id', normalized)
+        .maybeSingle();
+
+      if (data) {
+        const row = data as SupabaseStudentRow;
+        if (row.passport_activated) {
+          const citizenObj = rowToCitizenProfile(row);
+          const others = getAllCitizens().filter(
+            (c) => normalizeCitizenId(c.citizenId) !== normalized
+          );
+          memoryCitizensStore = [citizenObj, ...others];
+        }
+        if (row.in_roster) {
+          const rosterObj = rowToRosterStudent(row);
+          const others = getSchoolRoster().filter(
+            (r) => normalizeCitizenId(r.citizenId) !== normalized
+          );
+          memoryRosterStore = [rosterObj, ...others];
+        }
+      } else if (getAllCitizens().length === 0) {
+        await syncRosterFromServer();
+      }
+    }
+  }
+  const bundle = loginCitizen(fullName, citizenId, className);
+  await syncSingleStudentRowToSupabase(bundle.citizen.citizenId);
   return bundle;
 }
 
@@ -1137,15 +1297,17 @@ export function registerCitizen(input: {
   };
 
   const nextCitizens = [newCitizen, ...citizens];
-  writeStorage(STORAGE_KEY_CITIZENS, nextCitizens);
+  memoryCitizensStore = nextCitizens;
 
   const roster = getSchoolRoster();
   if (!roster.some((s) => normalizeCitizenId(s.citizenId) === normalized)) {
-    writeStorage(STORAGE_KEY_ROSTER, [
-      { citizenId: normalized, fullName, className, schoolYear },
+    memoryRosterStore = [
+      { citizenId: normalized, fullName, className, schoolYear, gender, nickname, favoriteGenre },
       ...roster,
-    ]);
+    ];
   }
+
+  void syncSingleStudentRowToSupabase(normalized);
 
   saveSessionCitizenId(normalized);
   return {
@@ -1153,6 +1315,45 @@ export function registerCitizen(input: {
     stats: computeCitizenStats(normalized, undefined, nextCitizens),
     books: [],
   };
+}
+
+export async function registerCitizenAsync(input: {
+  fullName: string;
+  citizenId: string;
+  className: string;
+  schoolYear: string;
+  nickname: string;
+  favoriteGenre: string;
+  gender?: StudentGender;
+  avatarStamp?: AvatarStampId;
+}): Promise<{
+  citizen: CitizenProfile;
+  stats: CitizenStats;
+  books: BookRecord[];
+}> {
+  const normalized = normalizeCitizenId(input.citizenId);
+  if (isSupabaseConfigured() && normalized) {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      const { data } = await supabase
+        .from(SUPABASE_STUDENTS_TABLE)
+        .select('*')
+        .eq('citizen_id', normalized)
+        .maybeSingle();
+
+      if (data) {
+        const row = data as SupabaseStudentRow;
+        if (row.passport_activated) {
+          throw new Error(
+            `Mã ID "${normalized}" đã được kích hoạt Hộ chiếu. Vui lòng chuyển sang tab "Đã có tài khoản" để đăng nhập.`
+          );
+        }
+      }
+    }
+  }
+  const bundle = registerCitizen(input);
+  await syncSingleStudentRowToSupabase(bundle.citizen.citizenId);
+  return bundle;
 }
 
 export function updateCitizenProfile(
@@ -1193,7 +1394,7 @@ export function updateCitizenProfile(
     avatarPhoto: nextAvatarPhoto,
   };
   citizens[idx] = updated;
-  writeStorage(STORAGE_KEY_CITIZENS, citizens);
+  memoryCitizensStore = citizens;
 
   const roster = getSchoolRoster();
   const rIdx = roster.findIndex((r) => normalizeCitizenId(r.citizenId) === normalized);
@@ -1204,8 +1405,10 @@ export function updateCitizenProfile(
       className: updated.className,
       schoolYear: updated.schoolYear,
     };
-    writeStorage(STORAGE_KEY_ROSTER, roster);
+    memoryRosterStore = roster;
   }
+
+  void syncSingleStudentRowToSupabase(normalized);
 
   const bundle = getCitizenBundle(normalized);
   if (!bundle) throw new Error('Không thể tải lại dữ liệu Hộ chiếu.');
@@ -1243,7 +1446,9 @@ export function updateCitizenAvatar(
           : current.avatarPhoto,
   };
   citizens[idx] = updated;
-  writeStorage(STORAGE_KEY_CITIZENS, citizens);
+  memoryCitizensStore = citizens;
+
+  void syncSingleStudentRowToSupabase(normalized);
 
   const bundle = getCitizenBundle(normalized);
   if (!bundle) throw new Error('Không thể tải lại dữ liệu Hộ chiếu.');
@@ -1442,14 +1647,15 @@ export function addSchoolRosterStudent(student: SchoolRosterStudent): SchoolRost
     },
     ...roster,
   ];
-  writeStorage(STORAGE_KEY_ROSTER, next);
+  memoryRosterStore = next;
+  void syncSingleStudentRowToSupabase(normalized);
   return next;
 }
 
 export function removeSchoolRosterStudent(citizenId: string): SchoolRosterStudent[] {
   const normalized = normalizeCitizenId(citizenId);
   const next = getSchoolRoster().filter((s) => normalizeCitizenId(s.citizenId) !== normalized);
-  writeStorage(STORAGE_KEY_ROSTER, next);
+  memoryRosterStore = next;
   return next;
 }
 
@@ -1457,7 +1663,7 @@ export function deleteCitizenAccount(citizenId: string): void {
   const normalized = normalizeCitizenId(citizenId);
   const citizens = getAllCitizens().filter((c) => normalizeCitizenId(c.citizenId) !== normalized);
   const books = getAllBooks().filter((b) => normalizeCitizenId(b.citizenId) !== normalized);
-  writeStorage(STORAGE_KEY_CITIZENS, citizens);
+  memoryCitizensStore = citizens;
   setAllBooksInMemory(books);
   if (getSavedSessionCitizenId() === normalized) {
     saveSessionCitizenId(null);
@@ -1636,10 +1842,10 @@ export function importSchoolStudentsBulk(
   const finalCitizens = [...newCitizenItems, ...citizens];
 
   if (replaceAll || addedRoster > 0 || updatedRoster > 0) {
-    writeStorage(STORAGE_KEY_ROSTER, finalRoster);
+    memoryRosterStore = finalRoster;
   }
   if (replaceAll || createdPassports > 0 || updatedPassports > 0) {
-    writeStorage(STORAGE_KEY_CITIZENS, finalCitizens);
+    memoryCitizensStore = finalCitizens;
   }
 
   const newBatch: RosterUploadBatch = {
@@ -1653,7 +1859,7 @@ export function importSchoolStudentsBulk(
 
   if (batchStudentIds.length > 0) {
     const prevBatches = replaceAll ? [] : getRosterBatches().filter((b) => b.id !== batchId);
-    writeStorage(STORAGE_KEY_ROSTER_BATCHES, [newBatch, ...prevBatches]);
+    memoryRosterBatchesStore = [newBatch, ...prevBatches];
   }
 
   return {
@@ -1677,33 +1883,48 @@ export async function importSchoolStudentsFromFile(
     adminToken?: string | null;
   }
 ): Promise<BulkStudentImportResult> {
-  let serverBatchId: string | undefined;
+  const batchId = `batch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const result = importSchoolStudentsBulk(rows, {
+    ...options,
+    batchId,
+  });
 
-  if (options.adminToken) {
-    const res = await fetch('/api/roster/import', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${options.adminToken}`,
-      },
-      body: JSON.stringify({
-        fileName: options.fileName,
-        replaceAll: Boolean(options.replaceAll),
-        overwriteExisting: options.overwriteExisting !== false,
-        students: rows,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || 'Không thể lưu danh sách học sinh lên máy chủ.');
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      if (options.replaceAll) {
+        await supabase.from(SUPABASE_STUDENTS_TABLE).delete().neq('citizen_id', '');
+        await supabase.from(SUPABASE_ROSTER_BATCHES_TABLE).delete().neq('id', '');
+      }
+
+      const citizenMap = new Map<string, CitizenProfile>();
+      getAllCitizens().forEach((c) => citizenMap.set(normalizeCitizenId(c.citizenId), c));
+      const rosterMap = new Map<string, SchoolRosterStudent>();
+      getSchoolRoster().forEach((r) => rosterMap.set(normalizeCitizenId(r.citizenId), r));
+
+      const allIds = Array.from(new Set([...citizenMap.keys(), ...rosterMap.keys()]));
+      const studentRows = allIds.map((id) =>
+        toSupabaseStudentRow(citizenMap.get(id), rosterMap.get(id))
+      );
+      await upsertStudentRowsInChunks(studentRows);
+
+      if (result.batch) {
+        const batchRow: SupabaseRosterBatchRow = {
+          id: result.batch.id,
+          file_name: result.batch.fileName,
+          uploaded_at: result.batch.uploadedAt,
+          uploaded_by: result.batch.uploadedBy,
+          student_count: result.batch.studentCount,
+          student_ids: result.batch.studentIds,
+        };
+        await supabase
+          .from(SUPABASE_ROSTER_BATCHES_TABLE)
+          .upsert(batchRow, { onConflict: 'id' });
+      }
     }
-    serverBatchId = data.batch?.id;
   }
 
-  return importSchoolStudentsBulk(rows, {
-    ...options,
-    batchId: serverBatchId,
-  });
+  return result;
 }
 
 export async function syncRosterFromServer(): Promise<{
@@ -1711,58 +1932,80 @@ export async function syncRosterFromServer(): Promise<{
   roster: SchoolRosterStudent[];
   batches: RosterUploadBatch[];
 }> {
+  if (!isSupabaseConfigured()) {
+    return {
+      hasUploadedRoster: getRosterBatches().length > 0,
+      roster: getSchoolRoster(),
+      batches: getRosterBatches(),
+    };
+  }
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return {
+      hasUploadedRoster: getRosterBatches().length > 0,
+      roster: getSchoolRoster(),
+      batches: getRosterBatches(),
+    };
+  }
+
   try {
-    const res = await fetch('/api/roster');
-    if (!res.ok) {
-      return {
-        hasUploadedRoster: getRosterBatches().length > 0,
-        roster: getSchoolRoster(),
-        batches: getRosterBatches(),
+    const [studentsRes, batchesRes, settingsRes] = await Promise.all([
+      supabase.from(SUPABASE_STUDENTS_TABLE).select('*').order('created_at', { ascending: false }),
+      supabase
+        .from(SUPABASE_ROSTER_BATCHES_TABLE)
+        .select('*')
+        .order('uploaded_at', { ascending: false }),
+      supabase
+        .from(SUPABASE_APP_SETTINGS_TABLE)
+        .select('value')
+        .eq('key', 'library_links')
+        .maybeSingle(),
+    ]);
+
+    if (!settingsRes.error && settingsRes.data?.value && typeof settingsRes.data.value === 'object') {
+      const val = settingsRes.data.value as Partial<LibraryLinks>;
+      memoryLibraryLinksStore = {
+        literature: String(val.literature ?? DEFAULT_LIBRARY_LINKS.literature),
+        science: String(val.science ?? DEFAULT_LIBRARY_LINKS.science),
+        lifeSkills: String(val.lifeSkills ?? DEFAULT_LIBRARY_LINKS.lifeSkills),
       };
     }
-    const data = (await res.json()) as {
-      hasUploadedRoster?: boolean;
-      roster?: SchoolRosterStudent[];
-      batches?: RosterUploadBatch[];
-    };
 
-    if (data.hasUploadedRoster && Array.isArray(data.roster)) {
-      const serverRoster = data.roster;
-      const serverBatches = Array.isArray(data.batches) ? data.batches : [];
-      writeStorage(STORAGE_KEY_ROSTER, serverRoster);
-      writeStorage(STORAGE_KEY_ROSTER_BATCHES, serverBatches);
+    if (!batchesRes.error && Array.isArray(batchesRes.data)) {
+      memoryRosterBatchesStore = (batchesRes.data as SupabaseRosterBatchRow[]).map((b) => ({
+        id: String(b.id),
+        fileName: String(b.file_name ?? ''),
+        uploadedAt: String(b.uploaded_at ?? new Date().toISOString()),
+        uploadedBy: String(b.uploaded_by ?? 'Admin'),
+        studentCount: Number(b.student_count) || 0,
+        studentIds: Array.isArray(b.student_ids) ? b.student_ids.map(String) : [],
+      }));
+    }
 
-      // Keep local citizens synchronized with the uploaded server roster (preserving avatar/profile edits)
-      const existingCitizens = getAllCitizens();
-      const existingById = new Map<string, CitizenProfile>();
-      existingCitizens.forEach((c) => existingById.set(normalizeCitizenId(c.citizenId), c));
+    if (!studentsRes.error && Array.isArray(studentsRes.data)) {
+      let rows = studentsRes.data as SupabaseStudentRow[];
+      if (rows.length === 0) {
+        const seedCitizens = buildSeedCitizens();
+        const seedRoster = buildSeedRoster();
+        const cMap = new Map(seedCitizens.map((c) => [normalizeCitizenId(c.citizenId), c]));
+        const rMap = new Map(seedRoster.map((r) => [normalizeCitizenId(r.citizenId), r]));
+        const seedIds = Array.from(new Set([...cMap.keys(), ...rMap.keys()]));
+        const seedPayload = seedIds.map((id) => toSupabaseStudentRow(cMap.get(id), rMap.get(id)));
+        await upsertStudentRowsInChunks(seedPayload);
+        rows = seedPayload;
+      }
 
-      const syncedCitizens: CitizenProfile[] = serverRoster.map((student) => {
-        const nid = normalizeCitizenId(student.citizenId);
-        const prev = existingById.get(nid);
-        if (prev) {
-          return {
-            ...prev,
-            fullName: student.fullName,
-            className: student.className || prev.className,
-            schoolYear: student.schoolYear || prev.schoolYear,
-            sourceBatchId: student.sourceBatchId ?? prev.sourceBatchId,
-            sourceFileName: student.sourceFileName ?? prev.sourceFileName,
-          };
-        }
-        return buildCitizenFromRosterStudent(student);
-      });
-
-      writeStorage(STORAGE_KEY_CITIZENS, syncedCitizens);
-      return {
-        hasUploadedRoster: true,
-        roster: serverRoster,
-        batches: serverBatches,
-      };
+      memoryCitizensStore = rows
+        .filter((r) => r.passport_activated)
+        .map(rowToCitizenProfile);
+      memoryRosterStore = rows
+        .filter((r) => r.in_roster)
+        .map(rowToRosterStudent);
     }
   } catch {
-    // fallback to local cache
+    // Non-fatal fallback
   }
+
   return {
     hasUploadedRoster: getRosterBatches().length > 0,
     roster: getSchoolRoster(),
@@ -1772,47 +2015,62 @@ export async function syncRosterFromServer(): Promise<{
 
 export async function deleteRosterBatch(
   batchId: string,
-  adminToken?: string | null
+  _adminToken?: string | null
 ): Promise<void> {
-  if (adminToken) {
-    await fetch(`/api/roster/batches/${encodeURIComponent(batchId)}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${adminToken}` },
-    }).catch(() => {});
-  }
   const nextBatches = getRosterBatches().filter((b) => b.id !== batchId);
-  const removedIds = new Set(
-    getSchoolRoster()
-      .filter((s) => s.sourceBatchId === batchId)
-      .map((s) => normalizeCitizenId(s.citizenId))
+  const removedIds = Array.from(
+    new Set(
+      getSchoolRoster()
+        .filter((s) => s.sourceBatchId === batchId)
+        .map((s) => normalizeCitizenId(s.citizenId))
+    )
   );
+  const removedSet = new Set(removedIds);
   const nextRoster = getSchoolRoster().filter((s) => s.sourceBatchId !== batchId);
   const nextCitizens = getAllCitizens().filter(
-    (c) => c.sourceBatchId !== batchId && !removedIds.has(normalizeCitizenId(c.citizenId))
+    (c) => c.sourceBatchId !== batchId && !removedSet.has(normalizeCitizenId(c.citizenId))
   );
-  writeStorage(STORAGE_KEY_ROSTER_BATCHES, nextBatches);
-  writeStorage(STORAGE_KEY_ROSTER, nextRoster);
-  writeStorage(STORAGE_KEY_CITIZENS, nextCitizens);
+  memoryRosterBatchesStore = nextBatches;
+  memoryRosterStore = nextRoster;
+  memoryCitizensStore = nextCitizens;
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      await supabase.from(SUPABASE_ROSTER_BATCHES_TABLE).delete().eq('id', batchId);
+      await supabase.from(SUPABASE_STUDENTS_TABLE).delete().eq('source_batch_id', batchId);
+      if (removedIds.length > 0) {
+        await supabase.from(SUPABASE_STUDENTS_TABLE).delete().in('citizen_id', removedIds);
+      }
+    }
+  }
 }
 
 export async function deleteStudentEverywhere(
   citizenId: string,
-  adminToken?: string | null
+  _adminToken?: string | null
 ): Promise<void> {
   const normalized = normalizeCitizenId(citizenId);
-  if (adminToken) {
-    await fetch(`/api/roster/students/${encodeURIComponent(normalized)}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${adminToken}` },
-    }).catch(() => {});
-  }
   deleteCitizenAccount(normalized);
   removeSchoolRosterStudent(normalized);
   const nextBatches = getRosterBatches().map((b) => {
     const filtered = b.studentIds.filter((id) => normalizeCitizenId(id) !== normalized);
     return { ...b, studentIds: filtered, studentCount: filtered.length };
   });
-  writeStorage(STORAGE_KEY_ROSTER_BATCHES, nextBatches);
+  memoryRosterBatchesStore = nextBatches;
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      await supabase.from(SUPABASE_STUDENTS_TABLE).delete().eq('citizen_id', normalized);
+      for (const batch of nextBatches) {
+        await supabase
+          .from(SUPABASE_ROSTER_BATCHES_TABLE)
+          .update({ student_ids: batch.studentIds, student_count: batch.studentCount })
+          .eq('id', batch.id);
+      }
+    }
+  }
 }
 
 export async function syncBooksFromServer(): Promise<BookRecord[]> {
