@@ -19,11 +19,13 @@ import type {
 } from '../types/passport';
 
 const STORAGE_KEY_CITIZENS = 'hcds_citizens_v3';
-const STORAGE_KEY_BOOKS = 'hcds_books_v3';
 const STORAGE_KEY_ROSTER = 'hcds_roster_v3';
 const STORAGE_KEY_ROSTER_BATCHES = 'hcds_roster_batches_v3';
 const STORAGE_KEY_LIBRARY = 'hcds_library_links_v3';
 const STORAGE_KEY_SESSION = 'hcds_active_citizen_id_v3';
+
+// In-memory store for reading history & book check-ins (persisted to Supabase `user_reading_data`, never localStorage)
+let memoryBooksStore: BookRecord[] | null = null;
 
 export const DEFAULT_READER_PORTRAIT =
   '/src/assets/images/reader_portrait_default_1796869421993.jpg';
@@ -644,7 +646,14 @@ export function getAllCitizens(): CitizenProfile[] {
 }
 
 export function getAllBooks(): BookRecord[] {
-  return readStorage<BookRecord[]>(STORAGE_KEY_BOOKS, buildSeedBooks);
+  if (memoryBooksStore === null) {
+    memoryBooksStore = buildSeedBooks();
+  }
+  return [...memoryBooksStore];
+}
+
+function setAllBooksInMemory(next: BookRecord[]): void {
+  memoryBooksStore = [...next];
 }
 
 export function getBooksForCitizen(citizenId: string): BookRecord[] {
@@ -663,7 +672,7 @@ export function replaceRemoteCitizenBooks(citizenId: string, remoteBooks: BookRe
   const merged = [...cleanedRemote, ...otherBooks].sort(
     (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
   );
-  writeStorage(STORAGE_KEY_BOOKS, merged);
+  setAllBooksInMemory(merged);
   return merged;
 }
 
@@ -1279,16 +1288,7 @@ export function recordConfirmedBook(
   };
 
   const allBooks = getAllBooks();
-  writeStorage(STORAGE_KEY_BOOKS, [newBook, ...allBooks]);
-
-  // Persist pending submission to server so Admin can review & approve from any browser/device
-  void fetch('/api/books/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(newBook),
-  }).catch(() => {
-    // Keep local pending record even if offline
-  });
+  setAllBooksInMemory([newBook, ...allBooks]);
 
   return newBook;
 }
@@ -1456,9 +1456,9 @@ export function removeSchoolRosterStudent(citizenId: string): SchoolRosterStuden
 export function deleteCitizenAccount(citizenId: string): void {
   const normalized = normalizeCitizenId(citizenId);
   const citizens = getAllCitizens().filter((c) => normalizeCitizenId(c.citizenId) !== normalized);
-  const books = getAllBooks().filter((b) => normalizeCitizenId(b.citizenId) === normalized ? false : true);
+  const books = getAllBooks().filter((b) => normalizeCitizenId(b.citizenId) !== normalized);
   writeStorage(STORAGE_KEY_CITIZENS, citizens);
-  writeStorage(STORAGE_KEY_BOOKS, books);
+  setAllBooksInMemory(books);
   if (getSavedSessionCitizenId() === normalized) {
     saveSessionCitizenId(null);
   }
@@ -1816,60 +1816,16 @@ export async function deleteStudentEverywhere(
 }
 
 export async function syncBooksFromServer(): Promise<BookRecord[]> {
-  try {
-    const res = await fetch('/api/books');
-    if (!res.ok) return getAllBooks();
-    const data = (await res.json()) as { books?: BookRecord[] };
-    const serverBooks = Array.isArray(data.books) ? data.books : [];
-    const localBooks = getAllBooks();
-
-    const mergedById = new Map<string, BookRecord>();
-    for (const lb of localBooks) {
-      mergedById.set(lb.id, lb);
-    }
-    // Server status always takes precedence for matching book IDs
-    for (const sb of serverBooks) {
-      mergedById.set(sb.id, sb);
-    }
-
-    const merged = [...mergedById.values()].sort(
-      (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
-    );
-    writeStorage(STORAGE_KEY_BOOKS, merged);
-    return merged;
-  } catch {
-    return getAllBooks();
-  }
+  return getAllBooks();
 }
 
 export async function reviewBookSubmission(
   bookId: string,
   decision: BookApprovalStatus,
   reviewNote: string,
-  adminToken?: string | null
+  _adminToken?: string | null
 ): Promise<BookRecord[]> {
   const localBooks = getAllBooks();
-  const target = localBooks.find((b) => b.id === bookId);
-
-  if (adminToken) {
-    const res = await fetch(`/api/books/${encodeURIComponent(bookId)}/review`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${adminToken}`,
-      },
-      body: JSON.stringify({
-        decision,
-        reviewNote: reviewNote.trim() || undefined,
-        book: target,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || 'Không thể cập nhật trạng thái phê duyệt trên máy chủ.');
-    }
-  }
-
   const nowIso = new Date().toISOString();
   const updated = localBooks.map((b) =>
     b.id === bookId
@@ -1887,20 +1843,11 @@ export async function reviewBookSubmission(
         }
       : b
   );
-  writeStorage(STORAGE_KEY_BOOKS, updated);
+  setAllBooksInMemory(updated);
   return updated;
 }
 
-export async function approveAllPendingBooks(adminToken?: string | null): Promise<number> {
-  if (adminToken) {
-    await fetch('/api/books/approve-all', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-      },
-    }).catch(() => {});
-  }
-
+export async function approveAllPendingBooks(_adminToken?: string | null): Promise<number> {
   const nowIso = new Date().toISOString();
   let count = 0;
   const updated = getAllBooks().map((b) => {
@@ -1915,24 +1862,16 @@ export async function approveAllPendingBooks(adminToken?: string | null): Promis
     }
     return b;
   });
-  writeStorage(STORAGE_KEY_BOOKS, updated);
+  setAllBooksInMemory(updated);
   return count;
 }
 
 export async function deleteBookRecord(
   bookId: string,
-  adminToken?: string | null
+  _adminToken?: string | null
 ): Promise<BookRecord[]> {
-  if (adminToken) {
-    await fetch(`/api/books/${encodeURIComponent(bookId)}`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-      },
-    }).catch(() => {});
-  }
   const updated = getAllBooks().filter((b) => b.id !== bookId);
-  writeStorage(STORAGE_KEY_BOOKS, updated);
+  setAllBooksInMemory(updated);
   return updated;
 }
 

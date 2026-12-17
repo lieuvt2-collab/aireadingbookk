@@ -45,6 +45,8 @@ import {
 
 type ActiveScreen = 'login' | 'dashboard' | 'quiz';
 
+const memoryPuzzleCache = new Map<string, GeneratedPuzzle>();
+
 export default function App() {
   const [screen, setScreen] = useState<ActiveScreen>('login');
   const [citizen, setCitizen] = useState<CitizenProfile | null>(null);
@@ -178,26 +180,17 @@ export default function App() {
     setStartQuizError(null);
 
     const cacheKey = draft.title.toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim();
-    const CACHE_STORAGE_KEY = 'hcds_book_quiz_cache_v6';
 
     try {
-      // 1. Instant 0s client cache check
-      try {
-        const rawCache = window.localStorage.getItem(CACHE_STORAGE_KEY);
-        if (rawCache) {
-          const parsedCache = JSON.parse(rawCache) as Record<string, GeneratedPuzzle>;
-          const hit = parsedCache[cacheKey];
-          if (hit && Array.isArray(hit.pieces) && hit.pieces.length === 4 && hit.secretKeyword) {
-            setActiveDraft(draft);
-            setActivePuzzle({ ...hit, cached: true });
-            setScreen('quiz');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            setStartingQuiz(false);
-            return;
-          }
-        }
-      } catch {
-        // Ignore storage read errors
+      // 1. Instant 0s in-memory cache check
+      const hit = memoryPuzzleCache.get(cacheKey);
+      if (hit && Array.isArray(hit.pieces) && hit.pieces.length === 4 && hit.secretKeyword) {
+        setActiveDraft(draft);
+        setActivePuzzle({ ...hit, cached: true });
+        setScreen('quiz');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setStartingQuiz(false);
+        return;
       }
 
       // 2. Fetch from server with 19.5s AbortController timeout guard (allows live web retrieval + AI generation)
@@ -249,16 +242,9 @@ export default function App() {
 
       const puzzlePayload = data as GeneratedPuzzle;
 
-      // Save non-fallback AI puzzle to local cache for instant repeat plays
+      // Save non-fallback AI puzzle to in-memory cache for instant repeat plays
       if (!puzzlePayload.fallbackUsed) {
-        try {
-          const rawCache = window.localStorage.getItem(CACHE_STORAGE_KEY);
-          const map: Record<string, GeneratedPuzzle> = rawCache ? JSON.parse(rawCache) : {};
-          map[cacheKey] = puzzlePayload;
-          window.localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(map));
-        } catch {
-          // Ignore storage quota errors
-        }
+        memoryPuzzleCache.set(cacheKey, puzzlePayload);
       }
 
       setActiveDraft(draft);
@@ -320,6 +306,7 @@ export default function App() {
     setStats(updated.stats);
     setBooks(updated.books);
     refreshGlobalAggregates();
+    void syncUserProgressToSupabase(citizen.citizenId);
     showToast('Đã cập nhật thông tin AI Reading Passport - Hộ chiếu sách thông minh thành công!');
   };
 
@@ -361,6 +348,7 @@ export default function App() {
       setBooks(updated.books);
     }
     refreshGlobalAggregates();
+    void syncUserProgressToSupabase(updated.citizen.citizenId);
     showToast('Đã đồng bộ thông tin học sinh trên toàn hệ thống!');
   };
 

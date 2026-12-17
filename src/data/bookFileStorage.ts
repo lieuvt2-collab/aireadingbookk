@@ -69,7 +69,7 @@ interface SupabaseBookRow {
   uploaded_at?: string | null;
 }
 
-const STORAGE_KEY_UPLOADED_BOOKS = 'hcds_uploaded_library_books_v1';
+let memoryUploadedBooks: UploadedBookMeta[] | null = null;
 const SUPABASE_BOOKS_TABLE = 'books';
 const SUPABASE_MEDIA_BUCKET = 'library-media';
 const DB_NAME = 'hcds_book_world_files_db';
@@ -350,28 +350,7 @@ function uploadedBookToRow(book: UploadedBookMeta): SupabaseBookRow {
 }
 
 function writeLocalBooksCache(books: UploadedBookMeta[]): void {
-  try {
-    const safeCache = books.map((b) => normalizeBookRecord(b));
-    window.localStorage.setItem(STORAGE_KEY_UPLOADED_BOOKS, JSON.stringify(safeCache));
-  } catch {
-    try {
-      const compact = books.map((b) => {
-        const norm = normalizeBookRecord(b);
-        return {
-          ...norm,
-          coverImageUrl:
-            norm.coverImageUrl && norm.coverImageUrl.startsWith('data:')
-              ? undefined
-              : norm.coverImageUrl,
-          fileUrl:
-            norm.fileUrl && norm.fileUrl.startsWith('data:') ? undefined : norm.fileUrl,
-        };
-      });
-      window.localStorage.setItem(STORAGE_KEY_UPLOADED_BOOKS, JSON.stringify(compact));
-    } catch {
-      // Non-fatal cache write failure; Supabase remains source of truth
-    }
-  }
+  memoryUploadedBooks = books.map((b) => normalizeBookRecord(b));
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -591,23 +570,14 @@ export function revokeCachedCoverUrl(coverBlobKey?: string): void {
 }
 
 export function getUploadedBooks(): UploadedBookMeta[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY_UPLOADED_BOOKS);
-    if (!raw) {
-      if (!isSupabaseConfigured()) {
-        const samples = buildInitialSampleBooks();
-        writeLocalBooksCache(samples);
-        return samples;
-      }
+  if (!memoryUploadedBooks) {
+    if (!isSupabaseConfigured()) {
+      memoryUploadedBooks = buildInitialSampleBooks();
+    } else {
       return [];
     }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? (parsed as UploadedBookMeta[]).map((b) => normalizeBookRecord(b))
-      : [];
-  } catch {
-    return [];
   }
+  return memoryUploadedBooks.map((b) => normalizeBookRecord(b));
 }
 
 /**

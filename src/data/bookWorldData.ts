@@ -190,8 +190,8 @@ export const BOOK_SHELVES: BookShelfDefinition[] = [
 // Built-in sample catalog removed: Book World displays exclusively books uploaded by the administrator.
 export const LIBRARY_BOOKS: LibraryBookItem[] = [];
 
-const STORAGE_KEY_FAVORITES = 'hcds_book_world_favorites_v1';
-const STORAGE_KEY_INSPIRE_POSTS = 'hcds_inspire_posts_v1';
+const memoryFavoritesByUser = new Map<string, string[]>();
+let memoryInspirePosts: InspirePost[] | null = null;
 
 function buildSeedInspirePosts(): InspirePost[] {
   const now = Date.now();
@@ -247,59 +247,30 @@ export function getBooksForShelf(shelfId: BookShelfId): LibraryBookItem[] {
 }
 
 export function getFavoriteBookIds(citizenId: string): string[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY_FAVORITES);
-    if (!raw) return [];
-    const map = JSON.parse(raw) as Record<string, string[]>;
-    const key = citizenId.trim().toUpperCase();
-    return Array.isArray(map[key]) ? map[key] : [];
-  } catch {
-    return [];
-  }
+  const key = citizenId.trim().toUpperCase();
+  return [...(memoryFavoritesByUser.get(key) ?? [])];
 }
 
 export function setFavoriteBookIds(citizenId: string, bookIds: string[]): string[] {
   const key = citizenId.trim().toUpperCase();
   const unique = Array.from(new Set(bookIds.map(String).filter(Boolean)));
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY_FAVORITES);
-    const map: Record<string, string[]> = raw ? JSON.parse(raw) : {};
-    map[key] = unique;
-    window.localStorage.setItem(STORAGE_KEY_FAVORITES, JSON.stringify(map));
-    return unique;
-  } catch {
-    return unique;
-  }
+  memoryFavoritesByUser.set(key, unique);
+  return [...unique];
 }
 
 export function toggleFavoriteBook(citizenId: string, bookId: string): string[] {
   const key = citizenId.trim().toUpperCase();
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY_FAVORITES);
-    const map: Record<string, string[]> = raw ? JSON.parse(raw) : {};
-    const cur = Array.isArray(map[key]) ? map[key] : [];
-    const next = cur.includes(bookId) ? cur.filter((id) => id !== bookId) : [bookId, ...cur];
-    map[key] = next;
-    window.localStorage.setItem(STORAGE_KEY_FAVORITES, JSON.stringify(map));
-    return next;
-  } catch {
-    return [];
-  }
+  const cur = memoryFavoritesByUser.get(key) ?? [];
+  const next = cur.includes(bookId) ? cur.filter((id) => id !== bookId) : [bookId, ...cur];
+  memoryFavoritesByUser.set(key, next);
+  return [...next];
 }
 
 export function getInspirePosts(): InspirePost[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY_INSPIRE_POSTS);
-    if (!raw) {
-      const seeded = buildSeedInspirePosts();
-      window.localStorage.setItem(STORAGE_KEY_INSPIRE_POSTS, JSON.stringify(seeded));
-      return seeded;
-    }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as InspirePost[]) : buildSeedInspirePosts();
-  } catch {
-    return buildSeedInspirePosts();
+  if (!memoryInspirePosts) {
+    memoryInspirePosts = buildSeedInspirePosts();
   }
+  return [...memoryInspirePosts];
 }
 
 export function addInspirePost(input: {
@@ -326,18 +297,13 @@ export function addInspirePost(input: {
     createdAt: new Date().toISOString(),
     likedBy: [],
   };
-  const next = [nextPost, ...posts];
-  try {
-    window.localStorage.setItem(STORAGE_KEY_INSPIRE_POSTS, JSON.stringify(next));
-  } catch {
-    // ignore storage errors
-  }
-  return next;
+  memoryInspirePosts = [nextPost, ...posts];
+  return [...memoryInspirePosts];
 }
 
 export function toggleLikeInspirePost(postId: string, citizenId: string): InspirePost[] {
   const key = citizenId.trim().toUpperCase();
-  const posts = getInspirePosts().map((post) => {
+  memoryInspirePosts = getInspirePosts().map((post) => {
     if (post.id !== postId) return post;
     const liked = post.likedBy.includes(key);
     return {
@@ -345,10 +311,5 @@ export function toggleLikeInspirePost(postId: string, citizenId: string): Inspir
       likedBy: liked ? post.likedBy.filter((id) => id !== key) : [...post.likedBy, key],
     };
   });
-  try {
-    window.localStorage.setItem(STORAGE_KEY_INSPIRE_POSTS, JSON.stringify(posts));
-  } catch {
-    // ignore
-  }
-  return posts;
+  return [...memoryInspirePosts];
 }
